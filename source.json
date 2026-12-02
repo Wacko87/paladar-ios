@@ -14,6 +14,14 @@
       "category": "food-drink",
       "versions": [
         {
+          "version": "1.0.1",
+          "date": "2026-12-02",
+          "localizedDescription": "v1.0.1: aviso de restaurantes duplicados, borrado individual de visitas, feedback háptico y mejoras de layout en filtros y botones.",
+          "downloadURL": "https://github.com/Wacko87/paladar-ios/releases/latest/download/Paladar.ipa",
+          "size": 1602269,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.0",
           "date": "2026-12-02",
           "localizedDescription": "Versión inicial: SwiftData, MapKit, fotos, filtros, lista Por probar, elección aleatoria, Spotlight y exportación JSON.",

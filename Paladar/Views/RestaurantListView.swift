@@ -111,6 +111,8 @@ struct RestaurantListView: View {
             .navigationDestination(item: $randomPick) { restaurant in
                 RestaurantDetailView(restaurant: restaurant)
             }
+            .sensoryFeedback(.impact(weight: .medium), trigger: randomPick?.id)
+            .sensoryFeedback(.selection, trigger: filter.selectedVerdict)
             .sheet(isPresented: $showingAddSheet) {
                 RestaurantFormView()
             }
