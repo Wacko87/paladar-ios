@@ -7,6 +7,7 @@ import SwiftUI
 struct RestaurantFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Query private var existingRestaurants: [Restaurant]
 
     let restaurant: Restaurant?
 
@@ -29,6 +30,22 @@ struct RestaurantFormView: View {
     @State private var showingPlaceSearch = false
 
     private var isEditing: Bool { restaurant != nil }
+
+    private var duplicateMatch: Restaurant? {
+        guard !isEditing else { return nil }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return existingRestaurants.first { existing in
+            if existing.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame {
+                return true
+            }
+            if let lat = latitude, let lon = longitude,
+               let eLat = existing.latitude, let eLon = existing.longitude {
+                return abs(lat - eLat) < 0.0005 && abs(lon - eLon) < 0.0005
+            }
+            return false
+        }
+    }
 
     init(restaurant: Restaurant? = nil) {
         self.restaurant = restaurant
@@ -71,9 +88,15 @@ struct RestaurantFormView: View {
                 } header: {
                     Text("Lugar")
                 } footer: {
-                    if latitude != nil && longitude != nil {
-                        Label("Ubicación guardada en el mapa", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let duplicateMatch {
+                            Label("Ya tienes guardado \"\(duplicateMatch.name)\".", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                        }
+                        if latitude != nil && longitude != nil {
+                            Label("Ubicación guardada en el mapa", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        }
                     }
                 }
 

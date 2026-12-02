@@ -45,7 +45,10 @@ struct PrivacyInfoSheet: View {
 
                 Section("Versión") {
                     LabeledContent("Aplicación", value: "Paladar")
-                    LabeledContent("Versión", value: "1.0.0")
+                    LabeledContent(
+                        "Versión",
+                        value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+                    )
                 }
             }
             .navigationTitle("Privacidad")

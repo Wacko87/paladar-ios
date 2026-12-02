@@ -269,6 +269,16 @@ struct RestaurantDetailView: View {
                                 .font(.subheadline.weight(.semibold))
                             Spacer()
                             VerdictBadge(verdict: visit.verdict)
+
+                            Button(role: .destructive) {
+                                deleteVisit(visit)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Eliminar visita")
                         }
 
                         if !visit.dishesOrdered.isEmpty {
@@ -287,6 +297,15 @@ struct RestaurantDetailView: View {
                 }
             }
         }
+    }
+
+    private func deleteVisit(_ visit: VisitLog) {
+        modelContext.delete(visit)
+        let remaining = (restaurant.visits ?? []).filter { $0.id != visit.id }
+        if let latest = remaining.map(\.date).max() {
+            restaurant.lastVisitedAt = latest
+        }
+        try? modelContext.save()
     }
 }
 
@@ -352,5 +371,14 @@ private struct AddVisitSheet: View {
                 }
             }
         }
+    }
+
+    private func deleteVisit(_ visit: VisitLog) {
+        modelContext.delete(visit)
+        let remaining = (restaurant.visits ?? []).filter { $0.id != visit.id }
+        if let latest = remaining.map(\.date).max() {
+            restaurant.lastVisitedAt = latest
+        }
+        try? modelContext.save()
     }
 }
