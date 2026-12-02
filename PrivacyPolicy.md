@@ -5,8 +5,9 @@
 Paladar está diseñada con la privacidad como principio fundamental.
 
 ## Datos almacenados
-- Los restaurantes, valoraciones, notas, platos favoritos, fotografías y ubicaciones que guardas se almacenan **exclusivamente** en tu dispositivo mediante SwiftData y, si tienes iCloud activado, se sincronizan en tu **base de datos privada de iCloud (CloudKit)**.
+- Los restaurantes, valoraciones, notas, platos favoritos, fotografías y ubicaciones que guardas se almacenan **exclusivamente** en tu dispositivo mediante SwiftData.
 - El desarrollador no tiene acceso a tus datos ni opera servidores externos propios.
+- Si decides exportar tus datos en formato JSON desde la app, tú controlas el destino del archivo generado.
 
 ## Ubicación y búsqueda de lugares
 - Paladar utiliza Apple MapKit para buscar restaurantes y mostrar sus ubicaciones en el mapa.
@@ -15,5 +16,6 @@ Paladar está diseñada con la privacidad como principio fundamental.
 ## Analítica y seguimiento
 - Paladar no incluye rastreadores de terceros, SDKs publicitarios ni telemetría de comportamiento.
 
-## Contacto
-Si tienes preguntas sobre esta política de privacidad, puedes abrir un issue en el repositorio del proyecto.
+## Contacto y soporte
+Si tienes preguntas sobre esta política de privacidad o necesitas soporte, puedes abrir una incidencia en la página oficial de soporte del proyecto:
+- https://github.com/Wacko87/paladar-ios/issues

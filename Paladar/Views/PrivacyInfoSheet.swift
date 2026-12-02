@@ -6,14 +6,18 @@ struct PrivacyInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Restaurant.name) private var restaurants: [Restaurant]
 
+    @State private var exportURL: URL?
+
+    private let privacyPolicyURL = URL(string: "https://github.com/Wacko87/paladar-ios/blob/main/PrivacyPolicy.md")!
+
     var body: some View {
         NavigationStack {
             List {
                 Section("Privacidad y datos") {
                     Label {
-                        Text("Tus restaurantes, notas y fotos se guardan únicamente en tu dispositivo y en tu cuenta privada de iCloud (CloudKit).")
+                        Text("Tus restaurantes, notas y fotos se guardan de forma privada en tu dispositivo mediante SwiftData.")
                     } icon: {
-                        Image(systemName: "icloud.fill")
+                        Image(systemName: "lock.shield.fill")
                             .foregroundStyle(.blue)
                     }
 
@@ -30,10 +34,14 @@ struct PrivacyInfoSheet: View {
                         Image(systemName: "location.fill")
                             .foregroundStyle(.orange)
                     }
+
+                    Link(destination: privacyPolicyURL) {
+                        Label("Leer Política de Privacidad completa", systemImage: "doc.text")
+                    }
                 }
 
                 Section("Copia de seguridad") {
-                    if let exportURL = RestaurantExporter.exportJSON(from: restaurants), !restaurants.isEmpty {
+                    if let exportURL, !restaurants.isEmpty {
                         ShareLink(item: exportURL) {
                             Label("Exportar restaurantes (JSON)", systemImage: "square.and.arrow.up")
                         }
@@ -57,6 +65,9 @@ struct PrivacyInfoSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Cerrar") { dismiss() }
                 }
+            }
+            .task(id: restaurants.count) {
+                exportURL = restaurants.isEmpty ? nil : RestaurantExporter.exportJSON(from: restaurants)
             }
         }
     }

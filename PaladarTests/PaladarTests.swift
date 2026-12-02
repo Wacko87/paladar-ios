@@ -131,4 +131,15 @@ struct PaladarTests {
         let filePlace = Restaurant(name: "D", websiteURL: "file:///etc/passwd")
         #expect(filePlace.safeWebsiteURL == nil)
     }
+
+    @Test("RestaurantExporter generates valid JSON file for non-empty restaurants")
+    @MainActor
+    func exporterGeneratesValidJSON() throws {
+        let sample = Restaurant(name: "La Tasca", cuisine: "Española", verdict: .repeatVisit)
+        let url = try #require(RestaurantExporter.exportJSON(from: [sample]))
+        let data = try Data(contentsOf: url)
+        #expect(!data.isEmpty)
+        let text = String(data: data, encoding: .utf8) ?? ""
+        #expect(text.contains("La Tasca"))
+    }
 }
