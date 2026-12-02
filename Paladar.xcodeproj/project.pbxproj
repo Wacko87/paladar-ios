@@ -211,9 +211,6 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					5C853CC76DD25C41B4435440 = {
-						DevelopmentTeam = YOUR_TEAM_ID;
-					};
 				};
 			};
 			buildConfigurationList = DC78CAC5C5E495FEC0217C9B /* Build configuration list for PBXProject "Paladar" */;
@@ -319,7 +316,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Paladar/App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -340,7 +336,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Paladar/App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
