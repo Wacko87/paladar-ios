@@ -1,6 +1,6 @@
 {
-  "name": "Wacko87 Apps",
-  "identifier": "es.wacko87.source",
+  "name": "Paladar",
+  "identifier": "es.wacko87.paladar.source",
   "sourceURL": "https://raw.githubusercontent.com/Wacko87/paladar-ios/main/source.json",
   "apps": [
     {
@@ -26,32 +26,6 @@
         "entitlements": [],
         "privacy": {
           "NSLocationWhenInUseUsageDescription": "Paladar usa tu ubicación para mostrar restaurantes cercanos en el mapa y facilitar la búsqueda de sitios nuevos."
-        }
-      }
-    },
-    {
-      "name": "ReelMind",
-      "bundleIdentifier": "com.reelmind.app",
-      "developerName": "Oscar Valverde",
-      "subtitle": "Tu bóveda audiovisual inteligente con Gemini",
-      "localizedDescription": "Guarda, organiza y categoriza vídeos, enlaces e ideas con IA multimodal en tu bóveda privada o compartida.",
-      "iconURL": "https://raw.githubusercontent.com/Wacko87/reelmind-ios/main/ReelMind/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
-      "tintColor": "6366F1",
-      "category": "productivity",
-      "versions": [
-        {
-          "version": "1.7.0",
-          "date": "2026-11-25",
-          "localizedDescription": "ReelMind v1.7.0: soporte de organizaciones en RAG, mejoras biométricas y mensajes de red.",
-          "downloadURL": "https://github.com/Wacko87/reelmind-ios/releases/latest/download/ReelMind.ipa",
-          "size": 1881619,
-          "minOSVersion": "17.0"
-        }
-      ],
-      "appPermissions": {
-        "entitlements": [],
-        "privacy": {
-          "NSFaceIDUsageDescription": "ReelMind usa Face ID para proteger el acceso a tu bóveda."
         }
       }
     }
