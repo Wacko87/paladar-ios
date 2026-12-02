@@ -12,6 +12,7 @@ struct RestaurantDetailView: View {
     @State private var showingEditSheet = false
     @State private var showingAddVisitSheet = false
     @State private var showingDeleteConfirmation = false
+    @State private var heroImage: Image?
 
     private var sortedVisits: [VisitLog] {
         (restaurant.visits ?? []).sorted { $0.date > $1.date }
@@ -74,9 +75,13 @@ struct RestaurantDetailView: View {
                         Label("Eliminar restaurante", systemImage: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Label("Opciones", systemImage: "ellipsis.circle")
+                        .labelStyle(.iconOnly)
                 }
             }
+        }
+        .task(id: restaurant.photoData) {
+            heroImage = ImageProcessor.swiftUIImage(from: restaurant.photoData)
         }
         .sheet(isPresented: $showingEditSheet) {
             RestaurantFormView(restaurant: restaurant)
@@ -102,8 +107,8 @@ struct RestaurantDetailView: View {
 
     @ViewBuilder
     private var heroSection: some View {
-        if let image = ImageProcessor.swiftUIImage(from: restaurant.photoData) {
-            image
+        if let heroImage {
+            heroImage
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
@@ -371,14 +376,5 @@ private struct AddVisitSheet: View {
                 }
             }
         }
-    }
-
-    private func deleteVisit(_ visit: VisitLog) {
-        modelContext.delete(visit)
-        let remaining = (restaurant.visits ?? []).filter { $0.id != visit.id }
-        if let latest = remaining.map(\.date).max() {
-            restaurant.lastVisitedAt = latest
-        }
-        try? modelContext.save()
     }
 }

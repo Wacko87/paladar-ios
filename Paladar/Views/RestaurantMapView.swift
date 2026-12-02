@@ -65,7 +65,11 @@ struct RestaurantMapView: View {
                         Button {
                             selectedVerdict = nil
                         } label: {
-                            Label("Todos", systemImage: selectedVerdict == nil ? "checkmark" : "")
+                            if selectedVerdict == nil {
+                                Label("Todos", systemImage: "checkmark")
+                            } else {
+                                Text("Todos")
+                            }
                         }
                         ForEach(Verdict.allCases) { verdict in
                             Button {

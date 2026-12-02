@@ -27,6 +27,7 @@ struct RestaurantFormView: View {
     @State private var photoData: Data?
 
     @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var decodedImage: Image?
     @State private var showingPlaceSearch = false
 
     private var isEditing: Bool { restaurant != nil }
@@ -134,8 +135,8 @@ struct RestaurantFormView: View {
                 }
 
                 Section("Foto") {
-                    if let image = ImageProcessor.swiftUIImage(from: photoData) {
-                        image
+                    if let decodedImage {
+                        decodedImage
                             .resizable()
                             .scaledToFill()
                             .frame(maxWidth: .infinity)
@@ -182,16 +183,19 @@ struct RestaurantFormView: View {
                     websiteURL = result.websiteURL
                 }
             }
-            .onChange(of: selectedPhotoItem) { _, newItem in
-                guard let newItem else { return }
-                Task {
-                    if let rawData = try? await newItem.loadTransferable(type: Data.self) {
-                        let compressed = await Task.detached(priority: .userInitiated) {
-                            ImageProcessor.compressJPEG(rawData)
-                        }.value
-                        photoData = compressed
-                    }
+            .task(id: selectedPhotoItem) {
+                guard let selectedPhotoItem else { return }
+                if let rawData = try? await selectedPhotoItem.loadTransferable(type: Data.self) {
+                    guard !Task.isCancelled else { return }
+                    let compressed = await Task.detached(priority: .userInitiated) {
+                        ImageProcessor.compressJPEG(rawData)
+                    }.value
+                    guard !Task.isCancelled else { return }
+                    photoData = compressed
                 }
+            }
+            .task(id: photoData) {
+                decodedImage = ImageProcessor.swiftUIImage(from: photoData)
             }
         }
     }

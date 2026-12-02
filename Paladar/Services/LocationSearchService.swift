@@ -102,7 +102,14 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
                 phoneNumber: item.phoneNumber ?? "",
                 websiteURL: item.url?.absoluteString ?? ""
             )
+        } catch is CancellationError {
+            return nil
+        } catch let error as MKError where error.code == .placemarkNotFound || error.code == .unknown {
+            if Task.isCancelled { return nil }
+            errorMessage = "No se pudo obtener la ubicación exacta."
+            return nil
         } catch {
+            if Task.isCancelled { return nil }
             errorMessage = "No se pudo obtener la ubicación exacta."
             return nil
         }
@@ -122,7 +129,8 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
     // MARK: - MKLocalSearchCompleterDelegate
 
     nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
-        MainActor.assumeIsolated {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
             self.suggestions = self.completer.results
             self.isSearching = false
             self.errorMessage = nil
@@ -131,7 +139,8 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
 
     nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
         let message = error.localizedDescription
-        MainActor.assumeIsolated {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
             self.isSearching = false
             self.errorMessage = message
         }
