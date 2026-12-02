@@ -1,0 +1,531 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0207E42225BB1C6C496FA454 /* Restaurant.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA37FBC95324F52ACB5CE89 /* Restaurant.swift */; };
+		0C4413A1A8F94877C9842FF5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F65254B3468150D47FD8064E /* Assets.xcassets */; };
+		1C62BF7847289DF8F42AE61F /* RestaurantExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEC09B8A210FB0646CAEF64A /* RestaurantExporter.swift */; };
+		1ECE19B85734AEDC853D28D6 /* PrivacyInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B807240D5FB22C934A9D136 /* PrivacyInfoSheet.swift */; };
+		32D5CF7977AAA21F658639F0 /* LocationSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F4BC76BF2110C922AA8F6C5 /* LocationSearchService.swift */; };
+		33312B6D78F3423CEBBD4951 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDB561FBBC80EBE9AB82DEF /* ContentView.swift */; };
+		413EC179FF346621F6FA3525 /* RestaurantRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43FEE0A4343A5E2E216F587D /* RestaurantRowView.swift */; };
+		636148C1367ED586C705DFC9 /* RestaurantMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF61D0AC7EB5EEDC19C35A7 /* RestaurantMapView.swift */; };
+		6EC4D1C5BF4F65164175F86D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4ADE8C2F701E0F1F5F7601EE /* PrivacyInfo.xcprivacy */; };
+		727C0399652D5AC25BEA0B47 /* VisitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE59F46441C113B72AA5998B /* VisitLog.swift */; };
+		755DA738177D97EEE8BE44F4 /* PlaceSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B199C96105C67EB6067F919 /* PlaceSearchSheet.swift */; };
+		7BF68D3AAC006DF143C5C086 /* RestaurantListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99159E4ED9096FD94BB5376 /* RestaurantListView.swift */; };
+		8483644A89A7A0427145B042 /* RestaurantFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A2A16C583E48558D0B5A09 /* RestaurantFilter.swift */; };
+		9AC4370BD6C389ADA5229272 /* PaladarSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04BC3F1A5F5DF4663890D5F /* PaladarSchema.swift */; };
+		BA1D24D758C8662DA5EE89F4 /* RestaurantFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7378580C726B1095897F1C9 /* RestaurantFormView.swift */; };
+		C2E85D506BEB0038957A24C5 /* PaladarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDB18D1482FA3083430004C6 /* PaladarApp.swift */; };
+		C8EC5B18C105081790F34FD0 /* BentoStatsHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9334C7C2AB95406A8B788CE2 /* BentoStatsHeader.swift */; };
+		DA7E2C22356D95326F8686F1 /* PaladarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36864D3A16E6D0DD920023AE /* PaladarTests.swift */; };
+		DBFB44CFC9F42957A837CFB6 /* ImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4753AD98CC47526EA3FD547D /* ImageProcessor.swift */; };
+		E05593A3A970D2920110AC5E /* VerdictBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ADEABA69EDDF76E9A8C5577 /* VerdictBadge.swift */; };
+		EB854B65E4342F7520FD8EF4 /* RestaurantDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CBC19445714B4B4CE04FF6F /* RestaurantDetailView.swift */; };
+		EC0A63A9AF95C5AFACB692A9 /* SpotlightIndexer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 252EA4123693DE3016C328C1 /* SpotlightIndexer.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4F2C028C9CBE9E081925622C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4EC76785BD93E55741BD1D45 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5C853CC76DD25C41B4435440;
+			remoteInfo = Paladar;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		08B024EBF41AB636AF6E10B0 /* PaladarTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaladarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		12A2A16C583E48558D0B5A09 /* RestaurantFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFilter.swift; sourceTree = "<group>"; };
+		1ADEABA69EDDF76E9A8C5577 /* VerdictBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerdictBadge.swift; sourceTree = "<group>"; };
+		252EA4123693DE3016C328C1 /* SpotlightIndexer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightIndexer.swift; sourceTree = "<group>"; };
+		2B807240D5FB22C934A9D136 /* PrivacyInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyInfoSheet.swift; sourceTree = "<group>"; };
+		36864D3A16E6D0DD920023AE /* PaladarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladarTests.swift; sourceTree = "<group>"; };
+		43FEE0A4343A5E2E216F587D /* RestaurantRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantRowView.swift; sourceTree = "<group>"; };
+		4753AD98CC47526EA3FD547D /* ImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessor.swift; sourceTree = "<group>"; };
+		4ADE8C2F701E0F1F5F7601EE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5F4BC76BF2110C922AA8F6C5 /* LocationSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationSearchService.swift; sourceTree = "<group>"; };
+		6D5076C23D01E3CF994E868C /* Paladar.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Paladar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7B199C96105C67EB6067F919 /* PlaceSearchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchSheet.swift; sourceTree = "<group>"; };
+		7CBC19445714B4B4CE04FF6F /* RestaurantDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantDetailView.swift; sourceTree = "<group>"; };
+		9334C7C2AB95406A8B788CE2 /* BentoStatsHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoStatsHeader.swift; sourceTree = "<group>"; };
+		A99159E4ED9096FD94BB5376 /* RestaurantListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantListView.swift; sourceTree = "<group>"; };
+		AEC09B8A210FB0646CAEF64A /* RestaurantExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantExporter.swift; sourceTree = "<group>"; };
+		BBF61D0AC7EB5EEDC19C35A7 /* RestaurantMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantMapView.swift; sourceTree = "<group>"; };
+		BFDB561FBBC80EBE9AB82DEF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		CDB18D1482FA3083430004C6 /* PaladarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladarApp.swift; sourceTree = "<group>"; };
+		E04BC3F1A5F5DF4663890D5F /* PaladarSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaladarSchema.swift; sourceTree = "<group>"; };
+		E7378580C726B1095897F1C9 /* RestaurantFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFormView.swift; sourceTree = "<group>"; };
+		EDA37FBC95324F52ACB5CE89 /* Restaurant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Restaurant.swift; sourceTree = "<group>"; };
+		F65254B3468150D47FD8064E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FE59F46441C113B72AA5998B /* VisitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitLog.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		012043F46AC2C44EB772E5F8 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				E04BC3F1A5F5DF4663890D5F /* PaladarSchema.swift */,
+				EDA37FBC95324F52ACB5CE89 /* Restaurant.swift */,
+				FE59F46441C113B72AA5998B /* VisitLog.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		17D5B6DC7A5A914D15FDEC2D /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				9334C7C2AB95406A8B788CE2 /* BentoStatsHeader.swift */,
+				43FEE0A4343A5E2E216F587D /* RestaurantRowView.swift */,
+				1ADEABA69EDDF76E9A8C5577 /* VerdictBadge.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		4A2B9ED25C907A5716123A50 = {
+			isa = PBXGroup;
+			children = (
+				EE367F64290E1E7758145D58 /* Paladar */,
+				71504DD383087190E4888F40 /* PaladarTests */,
+				E749A0F9B2E3318792B077B4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		71504DD383087190E4888F40 /* PaladarTests */ = {
+			isa = PBXGroup;
+			children = (
+				36864D3A16E6D0DD920023AE /* PaladarTests.swift */,
+			);
+			path = PaladarTests;
+			sourceTree = "<group>";
+		};
+		79FEE7330F87D46A5E2CD1AA /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4753AD98CC47526EA3FD547D /* ImageProcessor.swift */,
+				5F4BC76BF2110C922AA8F6C5 /* LocationSearchService.swift */,
+				AEC09B8A210FB0646CAEF64A /* RestaurantExporter.swift */,
+				12A2A16C583E48558D0B5A09 /* RestaurantFilter.swift */,
+				252EA4123693DE3016C328C1 /* SpotlightIndexer.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A1CDA18A0AD94EB4B374FACC /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F65254B3468150D47FD8064E /* Assets.xcassets */,
+				CDB18D1482FA3083430004C6 /* PaladarApp.swift */,
+				4ADE8C2F701E0F1F5F7601EE /* PrivacyInfo.xcprivacy */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BA0CD8FF3835E3FB17760199 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				BFDB561FBBC80EBE9AB82DEF /* ContentView.swift */,
+				7B199C96105C67EB6067F919 /* PlaceSearchSheet.swift */,
+				2B807240D5FB22C934A9D136 /* PrivacyInfoSheet.swift */,
+				7CBC19445714B4B4CE04FF6F /* RestaurantDetailView.swift */,
+				E7378580C726B1095897F1C9 /* RestaurantFormView.swift */,
+				A99159E4ED9096FD94BB5376 /* RestaurantListView.swift */,
+				BBF61D0AC7EB5EEDC19C35A7 /* RestaurantMapView.swift */,
+				17D5B6DC7A5A914D15FDEC2D /* Components */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		E749A0F9B2E3318792B077B4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6D5076C23D01E3CF994E868C /* Paladar.app */,
+				08B024EBF41AB636AF6E10B0 /* PaladarTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EE367F64290E1E7758145D58 /* Paladar */ = {
+			isa = PBXGroup;
+			children = (
+				A1CDA18A0AD94EB4B374FACC /* App */,
+				012043F46AC2C44EB772E5F8 /* Models */,
+				79FEE7330F87D46A5E2CD1AA /* Services */,
+				BA0CD8FF3835E3FB17760199 /* Views */,
+			);
+			path = Paladar;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		028003EDDD2F66B97769C138 /* PaladarTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 98022559D889B4252F4AA078 /* Build configuration list for PBXNativeTarget "PaladarTests" */;
+			buildPhases = (
+				8272EF311C4D5D0258ABC1C5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7AB91E83EF213450521A246F /* PBXTargetDependency */,
+			);
+			name = PaladarTests;
+			packageProductDependencies = (
+			);
+			productName = PaladarTests;
+			productReference = 08B024EBF41AB636AF6E10B0 /* PaladarTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		5C853CC76DD25C41B4435440 /* Paladar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 86B7B41542855024AE6079A1 /* Build configuration list for PBXNativeTarget "Paladar" */;
+			buildPhases = (
+				8C333AD14DE26ABD0A4A2E5A /* Sources */,
+				7845D05D44773D5BACA283C6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Paladar;
+			packageProductDependencies = (
+			);
+			productName = Paladar;
+			productReference = 6D5076C23D01E3CF994E868C /* Paladar.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4EC76785BD93E55741BD1D45 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					5C853CC76DD25C41B4435440 = {
+						DevelopmentTeam = YOUR_TEAM_ID;
+					};
+				};
+			};
+			buildConfigurationList = DC78CAC5C5E495FEC0217C9B /* Build configuration list for PBXProject "Paladar" */;
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				es,
+			);
+			mainGroup = 4A2B9ED25C907A5716123A50;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E749A0F9B2E3318792B077B4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5C853CC76DD25C41B4435440 /* Paladar */,
+				028003EDDD2F66B97769C138 /* PaladarTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7845D05D44773D5BACA283C6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0C4413A1A8F94877C9842FF5 /* Assets.xcassets in Resources */,
+				6EC4D1C5BF4F65164175F86D /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8272EF311C4D5D0258ABC1C5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA7E2C22356D95326F8686F1 /* PaladarTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8C333AD14DE26ABD0A4A2E5A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8EC5B18C105081790F34FD0 /* BentoStatsHeader.swift in Sources */,
+				33312B6D78F3423CEBBD4951 /* ContentView.swift in Sources */,
+				DBFB44CFC9F42957A837CFB6 /* ImageProcessor.swift in Sources */,
+				32D5CF7977AAA21F658639F0 /* LocationSearchService.swift in Sources */,
+				C2E85D506BEB0038957A24C5 /* PaladarApp.swift in Sources */,
+				9AC4370BD6C389ADA5229272 /* PaladarSchema.swift in Sources */,
+				755DA738177D97EEE8BE44F4 /* PlaceSearchSheet.swift in Sources */,
+				1ECE19B85734AEDC853D28D6 /* PrivacyInfoSheet.swift in Sources */,
+				0207E42225BB1C6C496FA454 /* Restaurant.swift in Sources */,
+				EB854B65E4342F7520FD8EF4 /* RestaurantDetailView.swift in Sources */,
+				1C62BF7847289DF8F42AE61F /* RestaurantExporter.swift in Sources */,
+				8483644A89A7A0427145B042 /* RestaurantFilter.swift in Sources */,
+				BA1D24D758C8662DA5EE89F4 /* RestaurantFormView.swift in Sources */,
+				7BF68D3AAC006DF143C5C086 /* RestaurantListView.swift in Sources */,
+				636148C1367ED586C705DFC9 /* RestaurantMapView.swift in Sources */,
+				413EC179FF346621F6FA3525 /* RestaurantRowView.swift in Sources */,
+				EC0A63A9AF95C5AFACB692A9 /* SpotlightIndexer.swift in Sources */,
+				E05593A3A970D2920110AC5E /* VerdictBadge.swift in Sources */,
+				727C0399652D5AC25BEA0B47 /* VisitLog.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7AB91E83EF213450521A246F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5C853CC76DD25C41B4435440 /* Paladar */;
+			targetProxy = 4F2C028C9CBE9E081925622C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0AA65DF276D11CF206774BEE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Paladar.app/Paladar";
+			};
+			name = Release;
+		};
+		320419E261C8CE9EA245EE3B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Paladar/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar;
+				PRODUCT_NAME = Paladar;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		340879666F0C479C00A2B77E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Paladar/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar;
+				PRODUCT_NAME = Paladar;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4BEBB6D1DC2AD7079CE7BC32 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		55421013F6DF4E0B77ACF6C0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		575EBD2709CCF4927920201A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Paladar.app/Paladar";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		86B7B41542855024AE6079A1 /* Build configuration list for PBXNativeTarget "Paladar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				320419E261C8CE9EA245EE3B /* Debug */,
+				340879666F0C479C00A2B77E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		98022559D889B4252F4AA078 /* Build configuration list for PBXNativeTarget "PaladarTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				575EBD2709CCF4927920201A /* Debug */,
+				0AA65DF276D11CF206774BEE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DC78CAC5C5E495FEC0217C9B /* Build configuration list for PBXProject "Paladar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4BEBB6D1DC2AD7079CE7BC32 /* Debug */,
+				55421013F6DF4E0B77ACF6C0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4EC76785BD93E55741BD1D45 /* Project object */;
+}

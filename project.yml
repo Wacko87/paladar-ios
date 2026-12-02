@@ -1,0 +1,53 @@
+name: Paladar
+options:
+  bundleIdPrefix: es.wacko87.paladar
+  developmentLanguage: es
+  knownRegions:
+    - es
+    - en
+    - Base
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    ENABLE_PREVIEWS: YES
+
+targets:
+  Paladar:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Paladar
+        excludes:
+          - "App/Info.plist"
+          - "App/Paladar.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.wacko87.paladar
+        PRODUCT_NAME: Paladar
+        DEVELOPMENT_TEAM: YOUR_TEAM_ID
+        INFOPLIST_FILE: Paladar/App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        # Uncomment when using a paid Apple Developer Program account for CloudKit:
+        # CODE_SIGN_ENTITLEMENTS: Paladar/App/Paladar.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  PaladarTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PaladarTests
+    dependencies:
+      - target: Paladar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.wacko87.paladar.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
