@@ -30,7 +30,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.wacko87.paladar
         PRODUCT_NAME: Paladar
-        DEVELOPMENT_TEAM: 3946BL4467
         INFOPLIST_FILE: Paladar/App/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         # Uncomment when using a paid Apple Developer Program account for CloudKit:
