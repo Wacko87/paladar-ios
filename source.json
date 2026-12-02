@@ -1,0 +1,33 @@
+{
+  "name": "Wacko87 Apps",
+  "identifier": "es.wacko87.source",
+  "sourceURL": "https://raw.githubusercontent.com/Wacko87/paladar-ios/main/source.json",
+  "apps": [
+    {
+      "name": "Paladar",
+      "bundleIdentifier": "es.wacko87.paladar",
+      "developerName": "Oscar Valverde",
+      "subtitle": "Tu diario personal de restaurantes y platos favoritos",
+      "localizedDescription": "Guarda los restaurantes que visitas, recuerda qué pedir, marca si repetirías o si los tienes por probar, y encuéntralos fácilmente en el mapa.",
+      "iconURL": "https://raw.githubusercontent.com/Wacko87/paladar-ios/main/Paladar/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "tintColor": "E5A93C",
+      "category": "food-drink",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-02",
+          "localizedDescription": "Versión inicial: SwiftData, MapKit, fotos, filtros, lista Por probar, elección aleatoria, Spotlight y exportación JSON.",
+          "downloadURL": "https://github.com/Wacko87/paladar-ios/releases/latest/download/Paladar.ipa",
+          "size": 1594964,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocationWhenInUseUsageDescription": "Paladar usa tu ubicación para mostrar restaurantes cercanos en el mapa y facilitar la búsqueda de sitios nuevos."
+        }
+      }
+    }
+  ]
+}

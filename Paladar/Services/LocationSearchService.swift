@@ -1,0 +1,139 @@
+import Foundation
+import MapKit
+import Observation
+
+/// Resolved place details returned from MapKit search.
+struct PlaceSearchResult: Identifiable, Sendable {
+    let id = UUID()
+    let name: String
+    let address: String
+    let neighborhood: String
+    let latitude: Double
+    let longitude: Double
+    let phoneNumber: String
+    let websiteURL: String
+}
+
+/// Manages MapKit autocomplete suggestions and place resolution.
+@MainActor
+@Observable
+final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
+    var query: String = "" {
+        didSet {
+            scheduleSearch(for: query)
+        }
+    }
+
+    private(set) var suggestions: [MKLocalSearchCompletion] = []
+    private(set) var isSearching: Bool = false
+    var errorMessage: String?
+
+    private let completer = MKLocalSearchCompleter()
+    private var debounceTask: Task<Void, Never>?
+    private var activeSearch: MKLocalSearch?
+
+    override init() {
+        super.init()
+        completer.delegate = self
+        completer.resultTypes = [.pointOfInterest, .address]
+        completer.pointOfInterestFilter = MKPointOfInterestFilter(including: [
+            .restaurant, .cafe, .bakery, .brewery, .winery, .foodMarket
+        ])
+    }
+
+    private func scheduleSearch(for text: String) {
+        debounceTask?.cancel()
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmed.isEmpty else {
+            suggestions = []
+            isSearching = false
+            return
+        }
+
+        isSearching = true
+        debounceTask = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            completer.queryFragment = trimmed
+        }
+    }
+
+    func clearSearch() {
+        debounceTask?.cancel()
+        query = ""
+        suggestions = []
+        isSearching = false
+        errorMessage = nil
+    }
+
+    /// Resolves an autocomplete completion into full coordinate and contact metadata.
+    func resolvePlace(_ completion: MKLocalSearchCompletion) async -> PlaceSearchResult? {
+        activeSearch?.cancel()
+        let request = MKLocalSearch.Request(completion: completion)
+        let search = MKLocalSearch(request: request)
+        activeSearch = search
+
+        do {
+            let response = try await search.start()
+            guard let item = response.mapItems.first else { return nil }
+            let coordinate = item.placemark.coordinate
+            let placemark = item.placemark
+
+            let streetParts = [placemark.thoroughfare, placemark.subThoroughfare]
+                .compactMap { $0 }
+                .joined(separator: " ")
+            let cityParts = [placemark.locality, placemark.administrativeArea]
+                .compactMap { $0 }
+                .joined(separator: ", ")
+
+            let formattedAddress = [streetParts, cityParts]
+                .filter { !$0.isEmpty }
+                .joined(separator: ", ")
+
+            let neighborhood = placemark.subLocality ?? placemark.locality ?? ""
+
+            return PlaceSearchResult(
+                name: item.name ?? completion.title,
+                address: formattedAddress.isEmpty ? completion.subtitle : formattedAddress,
+                neighborhood: neighborhood,
+                latitude: coordinate.latitude,
+                longitude: coordinate.longitude,
+                phoneNumber: item.phoneNumber ?? "",
+                websiteURL: item.url?.absoluteString ?? ""
+            )
+        } catch {
+            errorMessage = "No se pudo obtener la ubicación exacta."
+            return nil
+        }
+    }
+
+    /// Opens a saved restaurant location directly in Apple Maps.
+    static func openInAppleMaps(name: String, latitude: Double, longitude: Double) {
+        let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        let placemark = MKPlacemark(coordinate: coordinate)
+        let mapItem = MKMapItem(placemark: placemark)
+        mapItem.name = name
+        mapItem.openInMaps(launchOptions: [
+            MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
+        ])
+    }
+
+    // MARK: - MKLocalSearchCompleterDelegate
+
+    nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
+        MainActor.assumeIsolated {
+            self.suggestions = self.completer.results
+            self.isSearching = false
+            self.errorMessage = nil
+        }
+    }
+
+    nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+        let message = error.localizedDescription
+        MainActor.assumeIsolated {
+            self.isSearching = false
+            self.errorMessage = message
+        }
+    }
+}

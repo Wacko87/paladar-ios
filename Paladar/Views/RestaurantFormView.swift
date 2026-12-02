@@ -1,0 +1,233 @@
+import MapKit
+import PhotosUI
+import SwiftData
+import SwiftUI
+
+/// Form sheet for creating a new restaurant or editing an existing one.
+struct RestaurantFormView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
+    let restaurant: Restaurant?
+
+    @State private var name: String = ""
+    @State private var address: String = ""
+    @State private var neighborhood: String = ""
+    @State private var latitude: Double?
+    @State private var longitude: Double?
+    @State private var phoneNumber: String = ""
+    @State private var websiteURL: String = ""
+    @State private var cuisine: String = CuisinePreset.spanish.rawValue
+    @State private var verdict: Verdict = .repeatVisit
+    @State private var priceRange: PriceRange = .moderate
+    @State private var favoriteDishes: String = ""
+    @State private var notes: String = ""
+    @State private var lastVisitedAt: Date = .now
+    @State private var photoData: Data?
+
+    @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var showingPlaceSearch = false
+
+    private var isEditing: Bool { restaurant != nil }
+
+    init(restaurant: Restaurant? = nil) {
+        self.restaurant = restaurant
+        if let restaurant {
+            _name = State(initialValue: restaurant.name)
+            _address = State(initialValue: restaurant.address)
+            _neighborhood = State(initialValue: restaurant.neighborhood)
+            _latitude = State(initialValue: restaurant.latitude)
+            _longitude = State(initialValue: restaurant.longitude)
+            _phoneNumber = State(initialValue: restaurant.phoneNumber)
+            _websiteURL = State(initialValue: restaurant.websiteURL)
+            _cuisine = State(initialValue: restaurant.cuisine)
+            _verdict = State(initialValue: restaurant.verdict)
+            _priceRange = State(initialValue: restaurant.priceRange)
+            _favoriteDishes = State(initialValue: restaurant.favoriteDishes)
+            _notes = State(initialValue: restaurant.notes)
+            _lastVisitedAt = State(initialValue: restaurant.lastVisitedAt)
+            _photoData = State(initialValue: restaurant.photoData)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Button {
+                        showingPlaceSearch = true
+                    } label: {
+                        Label("Buscar restaurante en Apple Maps", systemImage: "map.fill")
+                            .fontWeight(.medium)
+                    }
+
+                    TextField("Nombre del restaurante", text: $name)
+                        .textContentType(.organizationName)
+
+                    TextField("Dirección", text: $address)
+                        .textContentType(.fullStreetAddress)
+
+                    TextField("Barrio o zona (opcional)", text: $neighborhood)
+                } header: {
+                    Text("Lugar")
+                } footer: {
+                    if latitude != nil && longitude != nil {
+                        Label("Ubicación guardada en el mapa", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    }
+                }
+
+                Section("¿Qué tal la experiencia?") {
+                    Picker("Valoración", selection: $verdict) {
+                        ForEach(Verdict.allCases) { item in
+                            Label(item.title, systemImage: item.systemImage)
+                                .tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Picker("Precio", selection: $priceRange) {
+                        ForEach(PriceRange.allCases) { tier in
+                            Text(tier.rawValue).tag(tier)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Picker("Tipo de cocina", selection: $cuisine) {
+                        ForEach(CuisinePreset.allCases) { preset in
+                            Text(preset.rawValue).tag(preset.rawValue)
+                        }
+                    }
+
+                    DatePicker("Fecha de visita", selection: $lastVisitedAt, displayedComponents: .date)
+                }
+
+                Section("Platos y notas") {
+                    TextField("Qué pedir / platos favoritos", text: $favoriteDishes, axis: .vertical)
+                        .lineLimit(2...4)
+
+                    TextField("Notas (ambiente, reservas, si volverías…)", text: $notes, axis: .vertical)
+                        .lineLimit(3...6)
+                }
+
+                Section("Foto") {
+                    if let image = ImageProcessor.swiftUIImage(from: photoData) {
+                        image
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 180)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    }
+
+                    let hasPhoto = photoData != nil
+                    PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                        Label(hasPhoto ? "Cambiar foto" : "Añadir foto del plato o local", systemImage: "photo.on.rectangle")
+                    }
+
+                    if photoData != nil {
+                        Button("Quitar foto", role: .destructive) {
+                            photoData = nil
+                            selectedPhotoItem = nil
+                        }
+                    }
+                }
+            }
+            .navigationTitle(isEditing ? "Editar restaurante" : "Nuevo restaurante")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancelar") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Guardar") {
+                        save()
+                    }
+                    .fontWeight(.semibold)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .sheet(isPresented: $showingPlaceSearch) {
+                PlaceSearchSheet { result in
+                    name = result.name
+                    address = result.address
+                    neighborhood = result.neighborhood
+                    latitude = result.latitude
+                    longitude = result.longitude
+                    phoneNumber = result.phoneNumber
+                    websiteURL = result.websiteURL
+                }
+            }
+            .onChange(of: selectedPhotoItem) { _, newItem in
+                guard let newItem else { return }
+                Task {
+                    if let rawData = try? await newItem.loadTransferable(type: Data.self) {
+                        let compressed = await Task.detached(priority: .userInitiated) {
+                            ImageProcessor.compressJPEG(rawData)
+                        }.value
+                        photoData = compressed
+                    }
+                }
+            }
+        }
+    }
+
+    private func save() {
+        let trimmedName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        guard !trimmedName.isEmpty else { return }
+
+        let cleanAddress = String(address.trimmingCharacters(in: .whitespacesAndNewlines).prefix(250))
+        let cleanNeighborhood = String(neighborhood.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
+        let cleanDishes = String(favoriteDishes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1000))
+        let cleanNotes = String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(3000))
+
+        if let restaurant {
+            restaurant.name = trimmedName
+            restaurant.address = cleanAddress
+            restaurant.neighborhood = cleanNeighborhood
+            restaurant.latitude = latitude
+            restaurant.longitude = longitude
+            restaurant.phoneNumber = phoneNumber
+            restaurant.websiteURL = websiteURL
+            restaurant.cuisine = cuisine
+            restaurant.verdict = verdict
+            restaurant.priceRange = priceRange
+            restaurant.favoriteDishes = cleanDishes
+            restaurant.notes = cleanNotes
+            restaurant.lastVisitedAt = lastVisitedAt
+            restaurant.photoData = photoData
+            SpotlightIndexer.index(restaurant)
+        } else {
+            let newRestaurant = Restaurant(
+                name: trimmedName,
+                address: cleanAddress,
+                neighborhood: cleanNeighborhood,
+                latitude: latitude,
+                longitude: longitude,
+                cuisine: cuisine,
+                verdict: verdict,
+                priceRange: priceRange,
+                favoriteDishes: cleanDishes,
+                notes: cleanNotes,
+                phoneNumber: phoneNumber,
+                websiteURL: websiteURL,
+                photoData: photoData,
+                lastVisitedAt: lastVisitedAt
+            )
+            let initialVisit = VisitLog(
+                date: lastVisitedAt,
+                verdict: verdict,
+                dishesOrdered: newRestaurant.favoriteDishes,
+                notes: newRestaurant.notes,
+                restaurant: newRestaurant
+            )
+            modelContext.insert(newRestaurant)
+            modelContext.insert(initialVisit)
+            SpotlightIndexer.index(newRestaurant)
+        }
+
+        try? modelContext.save()
+        dismiss()
+    }
+}
