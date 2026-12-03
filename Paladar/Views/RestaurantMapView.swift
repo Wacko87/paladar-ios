@@ -148,7 +148,6 @@ struct RestaurantMapView: View {
             }
         }
         .padding()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-        .shadow(radius: 8, y: 4)
+        .liquidGlassContentCard(cornerRadius: 20)
     }
 }

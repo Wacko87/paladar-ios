@@ -20,6 +20,7 @@
 		755DA738177D97EEE8BE44F4 /* PlaceSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B199C96105C67EB6067F919 /* PlaceSearchSheet.swift */; };
 		7BF68D3AAC006DF143C5C086 /* RestaurantListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99159E4ED9096FD94BB5376 /* RestaurantListView.swift */; };
 		8483644A89A7A0427145B042 /* RestaurantFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A2A16C583E48558D0B5A09 /* RestaurantFilter.swift */; };
+		863920A12FC50C1F290033C4 /* LiquidGlassTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 134790A122D65C119505F91D /* LiquidGlassTheme.swift */; };
 		9AC4370BD6C389ADA5229272 /* PaladarSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04BC3F1A5F5DF4663890D5F /* PaladarSchema.swift */; };
 		BA1D24D758C8662DA5EE89F4 /* RestaurantFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7378580C726B1095897F1C9 /* RestaurantFormView.swift */; };
 		C2E85D506BEB0038957A24C5 /* PaladarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDB18D1482FA3083430004C6 /* PaladarApp.swift */; };
@@ -44,6 +45,7 @@
 /* Begin PBXFileReference section */
 		08B024EBF41AB636AF6E10B0 /* PaladarTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaladarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		12A2A16C583E48558D0B5A09 /* RestaurantFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantFilter.swift; sourceTree = "<group>"; };
+		134790A122D65C119505F91D /* LiquidGlassTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTheme.swift; sourceTree = "<group>"; };
 		1ADEABA69EDDF76E9A8C5577 /* VerdictBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerdictBadge.swift; sourceTree = "<group>"; };
 		252EA4123693DE3016C328C1 /* SpotlightIndexer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightIndexer.swift; sourceTree = "<group>"; };
 		2B807240D5FB22C934A9D136 /* PrivacyInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyInfoSheet.swift; sourceTree = "<group>"; };
@@ -132,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				BFDB561FBBC80EBE9AB82DEF /* ContentView.swift */,
+				134790A122D65C119505F91D /* LiquidGlassTheme.swift */,
 				7B199C96105C67EB6067F919 /* PlaceSearchSheet.swift */,
 				2B807240D5FB22C934A9D136 /* PrivacyInfoSheet.swift */,
 				7CBC19445714B4B4CE04FF6F /* RestaurantDetailView.swift */,
@@ -261,6 +264,7 @@
 				C8EC5B18C105081790F34FD0 /* BentoStatsHeader.swift in Sources */,
 				33312B6D78F3423CEBBD4951 /* ContentView.swift in Sources */,
 				DBFB44CFC9F42957A837CFB6 /* ImageProcessor.swift in Sources */,
+				863920A12FC50C1F290033C4 /* LiquidGlassTheme.swift in Sources */,
 				32D5CF7977AAA21F658639F0 /* LocationSearchService.swift in Sources */,
 				C2E85D506BEB0038957A24C5 /* PaladarApp.swift in Sources */,
 				9AC4370BD6C389ADA5229272 /* PaladarSchema.swift in Sources */,
