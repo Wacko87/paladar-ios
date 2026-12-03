@@ -55,11 +55,7 @@ struct RestaurantRowView: View {
             }
         }
         .padding(12)
-        .background(Color(red: 0.118, green: 0.118, blue: 0.133), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-        )
+        .liquidGlassContentCard(cornerRadius: 20)
     }
 
     @ViewBuilder

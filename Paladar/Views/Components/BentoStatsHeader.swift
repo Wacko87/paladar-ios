@@ -9,6 +9,16 @@ struct BentoStatsHeader: View {
     let onTapRepeat: () -> Void
 
     var body: some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: 12) {
+                cardsRow
+            }
+        } else {
+            cardsRow
+        }
+    }
+
+    private var cardsRow: some View {
         HStack(spacing: 12) {
             statCard(
                 title: "Visitados",
@@ -23,7 +33,7 @@ struct BentoStatsHeader: View {
                 title: "Repetiría",
                 value: repeatCount,
                 systemImage: "heart.fill",
-                tint: .green,
+                tint: Color(red: 0.082, green: 0.502, blue: 0.239),
                 isHighlighted: isRepeatFilterActive,
                 action: onTapRepeat
             )
@@ -60,11 +70,7 @@ struct BentoStatsHeader: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(red: 0.118, green: 0.118, blue: 0.133), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(isHighlighted ? tint : Color.white.opacity(0.08), lineWidth: isHighlighted ? 1.5 : 1)
-            )
+            .liquidGlassControl(cornerRadius: 18, tint: tint, isHighlighted: isHighlighted)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

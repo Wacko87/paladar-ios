@@ -81,7 +81,7 @@ struct RestaurantListView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(Color(red: 0.078, green: 0.078, blue: 0.086))
+            .background(LiquidGlassBackground())
             .navigationTitle("Paladar")
             .searchable(text: $filter.searchText, prompt: "Nombre, barrio, cocina o plato")
             .toolbar {
@@ -165,8 +165,7 @@ struct RestaurantListView: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .foregroundStyle(isSelected ? .white : tint)
-            .background(isSelected ? tint : tint.opacity(0.12), in: Capsule())
+            .liquidGlassChip(tint: tint, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
