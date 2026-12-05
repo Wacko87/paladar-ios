@@ -191,7 +191,9 @@ struct RestaurantFormView: View {
                         ImageProcessor.compressJPEG(rawData)
                     }.value
                     guard !Task.isCancelled else { return }
-                    photoData = compressed
+                    if let compressed {
+                        photoData = compressed
+                    }
                 }
             }
             .task(id: photoData) {

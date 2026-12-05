@@ -20,3 +20,10 @@ DerivedData/
 .agents/
 Apps Xcode
 Docs
+
+# Secrets & Signing
+.env*
+*.pem
+*.p12
+*.key
+*.mobileprovision

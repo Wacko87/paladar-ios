@@ -47,14 +47,20 @@ enum ImageProcessor {
         #endif
     }
 
-    nonisolated static func compressJPEG(_ data: Data, maxDimension: CGFloat = 1200, quality: CGFloat = 0.72) -> Data {
+    /// Maximum allowed raw image payload (25 MB) to prevent memory exhaustion.
+    nonisolated static let maxInputByteSize = 25 * 1024 * 1024
+
+    nonisolated static func compressJPEG(_ data: Data, maxDimension: CGFloat = 1200, quality: CGFloat = 0.72) -> Data? {
+        guard !data.isEmpty, data.count <= maxInputByteSize else {
+            return nil
+        }
         #if canImport(UIKit)
         guard let cgImage = downsampleCGImage(from: data, maxPixelSize: maxDimension) else {
-            return data
+            return nil
         }
-        return UIImage(cgImage: cgImage).jpegData(compressionQuality: quality) ?? data
+        return UIImage(cgImage: cgImage).jpegData(compressionQuality: quality)
         #else
-        return data
+        return nil
         #endif
     }
 

@@ -105,25 +105,29 @@ struct PaladarTests {
         #expect(remainingVisits.isEmpty)
     }
 
-    @Test("ImageProcessor handles nil and invalid data safely")
+    @Test("ImageProcessor handles nil, invalid, and oversized data safely")
     @MainActor
     func imageProcessorHandlesInvalidData() {
         #expect(ImageProcessor.swiftUIImage(from: nil) == nil)
         #expect(ImageProcessor.thumbnailImage(from: nil) == nil)
+        #expect(ImageProcessor.compressJPEG(Data()) == nil)
 
         let invalidData = Data("not-an-image".utf8)
         #expect(ImageProcessor.swiftUIImage(from: invalidData) == nil)
         #expect(ImageProcessor.thumbnailImage(from: invalidData) == nil)
-        #expect(ImageProcessor.compressJPEG(invalidData) == invalidData)
+        #expect(ImageProcessor.compressJPEG(invalidData) == nil)
+
+        let oversizedData = Data(count: ImageProcessor.maxInputByteSize + 1)
+        #expect(ImageProcessor.compressJPEG(oversizedData) == nil)
     }
 
-    @Test("Restaurant.safeWebsiteURL allows HTTP/HTTPS and rejects unsafe schemes")
+    @Test("Restaurant.safeWebsiteURL enforces HTTPS and rejects unsafe schemes")
     func safeWebsiteURLValidation() {
         let httpsPlace = Restaurant(name: "A", websiteURL: "https://paladar.app")
         #expect(httpsPlace.safeWebsiteURL?.absoluteString == "https://paladar.app")
 
         let httpPlace = Restaurant(name: "B", websiteURL: "http://example.com")
-        #expect(httpPlace.safeWebsiteURL?.absoluteString == "http://example.com")
+        #expect(httpPlace.safeWebsiteURL?.absoluteString == "https://example.com")
 
         let jsPlace = Restaurant(name: "C", websiteURL: "javascript:alert(1)")
         #expect(jsPlace.safeWebsiteURL == nil)
