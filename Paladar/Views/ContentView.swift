@@ -14,8 +14,7 @@ struct ContentView: View {
                     Label("Mapa", systemImage: "map")
                 }
         }
-        .tint(Color(red: 0.0, green: 0.478, blue: 1.0))
-        .preferredColorScheme(.light)
+        .tint(.accentColor)
     }
 }
 

@@ -88,24 +88,22 @@ struct RestaurantListView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     filterAndSortMenu
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        if !filteredRestaurants.isEmpty {
-                            Button {
-                                pickRandomRestaurant()
-                            } label: {
-                                Image(systemName: "dice.fill")
-                            }
-                            .accessibilityLabel("¿Dónde vamos hoy?")
-                        }
-
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if !filteredRestaurants.isEmpty {
                         Button {
-                            showingAddSheet = true
+                            pickRandomRestaurant()
                         } label: {
-                            Image(systemName: "plus")
+                            Image(systemName: "dice.fill")
                         }
-                        .accessibilityLabel("Añadir restaurante")
+                        .accessibilityLabel("¿Dónde vamos hoy?")
                     }
+
+                    Button {
+                        showingAddSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Añadir restaurante")
                 }
             }
             .navigationDestination(item: $randomPick) { restaurant in

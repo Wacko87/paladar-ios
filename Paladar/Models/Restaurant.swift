@@ -125,15 +125,18 @@ final class Restaurant {
         return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
 
-    /// Returns a validated HTTP/HTTPS URL, rejecting unsafe schemes.
+    /// Returns a validated HTTPS URL (upgrading HTTP to HTTPS) and rejects unsafe schemes.
     var safeWebsiteURL: URL? {
         let trimmed = websiteURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: trimmed),
-              let scheme = url.scheme?.lowercased(),
+        guard var components = URLComponents(string: trimmed),
+              let scheme = components.scheme?.lowercased(),
               scheme == "https" || scheme == "http" else {
             return nil
         }
-        return url
+        if scheme == "http" {
+            components.scheme = "https"
+        }
+        return components.url
     }
 
     var visitCount: Int {

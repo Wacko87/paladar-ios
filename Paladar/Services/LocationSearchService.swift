@@ -138,11 +138,10 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
     }
 
     nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
-        let message = error.localizedDescription
         Task { @MainActor [weak self] in
             guard let self else { return }
             self.isSearching = false
-            self.errorMessage = message
+            self.errorMessage = "No se pudieron cargar las sugerencias. Revisa tu conexión."
         }
     }
 }

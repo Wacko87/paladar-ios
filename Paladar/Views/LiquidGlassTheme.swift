@@ -2,20 +2,29 @@ import SwiftUI
 
 /// Airy apricot, sage, and cool-mist background for Paladar's Liquid Glass theme.
 struct LiquidGlassBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [
-                    Color(red: 0.957, green: 0.969, blue: 0.965),
-                    Color(red: 0.918, green: 0.941, blue: 0.957)
-                ],
+                colors: colorScheme == .dark
+                    ? [
+                        Color(red: 0.067, green: 0.082, blue: 0.102),
+                        Color(red: 0.047, green: 0.059, blue: 0.075)
+                    ]
+                    : [
+                        Color(red: 0.957, green: 0.969, blue: 0.965),
+                        Color(red: 0.918, green: 0.941, blue: 0.957)
+                    ],
                 startPoint: .top,
                 endPoint: .bottom
             )
 
             RadialGradient(
                 colors: [
-                    Color(red: 1.0, green: 0.910, blue: 0.839).opacity(0.88),
+                    (colorScheme == .dark
+                        ? Color(red: 0.42, green: 0.24, blue: 0.14).opacity(0.28)
+                        : Color(red: 1.0, green: 0.910, blue: 0.839).opacity(0.88)),
                     .clear
                 ],
                 center: UnitPoint(x: 0.15, y: 0.12),
@@ -25,7 +34,9 @@ struct LiquidGlassBackground: View {
 
             RadialGradient(
                 colors: [
-                    Color(red: 0.863, green: 0.937, blue: 0.886).opacity(0.88),
+                    (colorScheme == .dark
+                        ? Color(red: 0.12, green: 0.30, blue: 0.22).opacity(0.26)
+                        : Color(red: 0.863, green: 0.937, blue: 0.886).opacity(0.88)),
                     .clear
                 ],
                 center: UnitPoint(x: 0.88, y: 0.24),
@@ -39,22 +50,30 @@ struct LiquidGlassBackground: View {
 
 /// Translucent frosted content card modifier with specular highlight border.
 struct LiquidGlassContentCardModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
     var cornerRadius: CGFloat = 20
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let fillTint = colorScheme == .dark ? Color.white.opacity(0.06) : Color.white.opacity(0.58)
+        let borderTint = colorScheme == .dark ? Color.white.opacity(0.16) : Color.white.opacity(0.92)
+        let shadowColor = colorScheme == .dark
+            ? Color.black.opacity(0.32)
+            : Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06)
+
         content
             .background(.ultraThinMaterial, in: shape)
-            .background(Color.white.opacity(0.58), in: shape)
+            .background(fillTint, in: shape)
             .overlay(
-                shape.stroke(Color.white.opacity(0.92), lineWidth: 1)
+                shape.stroke(borderTint, lineWidth: 1)
             )
-            .shadow(color: Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06), radius: 14, x: 0, y: 6)
+            .shadow(color: shadowColor, radius: 14, x: 0, y: 6)
     }
 }
 
 /// Interactive Liquid Glass control modifier with iOS 26 `glassEffect` and iOS 17+ fallback.
 struct LiquidGlassControlModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
     var cornerRadius: CGFloat = 18
     var tint: Color?
     var isHighlighted: Bool = false
@@ -70,51 +89,65 @@ struct LiquidGlassControlModifier: ViewModifier {
                     .glassEffect(.regular.interactive(), in: shape)
             }
         } else {
+            let baseFill = colorScheme == .dark ? Color.white.opacity(0.07) : Color.white.opacity(0.55)
+            let baseStroke = colorScheme == .dark ? Color.white.opacity(0.16) : Color.white.opacity(0.9)
+            let shadowColor = colorScheme == .dark
+                ? Color.black.opacity(0.28)
+                : Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06)
+
             content
                 .background(.ultraThinMaterial, in: shape)
                 .background(
-                    (isHighlighted && tint != nil ? tint!.opacity(0.14) : Color.white.opacity(0.55)),
+                    (isHighlighted && tint != nil ? tint!.opacity(0.16) : baseFill),
                     in: shape
                 )
                 .overlay(
                     shape.stroke(
-                        isHighlighted && tint != nil ? tint!.opacity(0.65) : Color.white.opacity(0.9),
+                        isHighlighted && tint != nil ? tint!.opacity(0.65) : baseStroke,
                         lineWidth: isHighlighted ? 1.5 : 1
                     )
                 )
-                .shadow(color: Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06), radius: 12, x: 0, y: 5)
+                .shadow(color: shadowColor, radius: 12, x: 0, y: 5)
         }
     }
 }
 
 /// Interactive Liquid Glass capsule chip modifier with iOS 26 `glassEffect` and iOS 17+ fallback.
 struct LiquidGlassChipModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
     var tint: Color
     var isSelected: Bool
 
     func body(content: Content) -> some View {
+        let selectedFill = colorScheme == .dark
+            ? Color.accentColor
+            : Color(red: 0.067, green: 0.094, blue: 0.153)
+        let unselectedBorder = colorScheme == .dark
+            ? Color.white.opacity(0.18)
+            : Color.white.opacity(0.88)
+
         if #available(iOS 26, *) {
             content
-                .foregroundStyle(isSelected ? .white : Color(red: 0.216, green: 0.255, blue: 0.318))
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
                 .glassEffect(
                     isSelected
-                        ? .regular.tint(Color(red: 0.067, green: 0.094, blue: 0.153)).interactive()
+                        ? .regular.tint(selectedFill).interactive()
                         : .regular.interactive(),
                     in: Capsule()
                 )
         } else {
             content
-                .foregroundStyle(isSelected ? .white : Color(red: 0.216, green: 0.255, blue: 0.318))
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
                 .background(
                     isSelected
-                        ? AnyShapeStyle(Color(red: 0.067, green: 0.094, blue: 0.153))
+                        ? AnyShapeStyle(selectedFill)
                         : AnyShapeStyle(.ultraThinMaterial),
                     in: Capsule()
                 )
                 .overlay(
                     Capsule()
                         .stroke(
-                            isSelected ? Color.clear : Color.white.opacity(0.88),
+                            isSelected ? Color.clear : unselectedBorder,
                             lineWidth: 1
                         )
                 )
