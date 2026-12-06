@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paladar iOS — Diario Gastronómico con SwiftData, MapKit y CloudKit</title>
-  <meta name="description" content="Aplicación nativa iOS en Swift 6, SwiftUI, SwiftData y MapKit para guardar restaurantes, platos recomendados, visitas e historial sincronizado con iCloud." />
+  <title>Paladar iOS — Diario Gastronómico con SwiftData y MapKit</title>
+  <meta name="description" content="Aplicación nativa iOS en Swift 6, SwiftUI, SwiftData y MapKit para guardar restaurantes, platos recomendados, visitas y mapa privado en tu iPhone." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -36,13 +36,13 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-12 gap-12 items-center">
       <div class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold tracking-wide">
-          Swift 6 · SwiftUI · SwiftData · MapKit · CloudKit
+          Swift 6 · SwiftUI · SwiftData · MapKit · CoreSpotlight
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
           Tu guía privada de restaurantes, platos favoritos y visitas que merecen repetir.
         </h1>
         <p class="text-base sm:text-lg text-slate-400 leading-relaxed max-w-2xl">
-          Guarda cada restaurante que visitas, anota qué pedir la próxima vez, explora tus sitios sobre Apple Maps y sincroniza todo de forma privada entre tus dispositivos con iCloud.
+          Guarda cada restaurante que visitas, anota qué pedir la próxima vez, explora tus sitios sobre Apple Maps y mantén todos tus datos guardados de forma privada en tu dispositivo.
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
           <a href="#compilar" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition-colors">
@@ -85,10 +85,10 @@
               </div>
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs">
                 <div>
-                  <p class="font-semibold text-slate-200">Sincronización iCloud</p>
-                  <p class="text-slate-500">Base de datos privada CloudKit</p>
+                  <p class="font-semibold text-slate-200">Privacidad Local + Backup</p>
+                  <p class="text-slate-500">SwiftData en dispositivo y exportación JSON</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 font-mono">Activa</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 font-mono">100% Local</span>
               </div>
             </div>
           </div>
@@ -105,7 +105,7 @@
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
         <h3 class="font-semibold text-white mb-2">Valoración Rápida</h3>
-        <p class="text-sm text-slate-400 leading-relaxed">Clasifica cada sitio en Repetiría, Me gustó o No me gustó, con registro histórico de visitas.</p>
+        <p class="text-sm text-slate-400 leading-relaxed">Clasifica cada sitio en Repetiría, Por probar, Me gustó o No me gustó, con registro histórico de visitas.</p>
       </div>
       <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
         <h3 class="font-semibold text-white mb-2">Búsqueda y Mapa MapKit</h3>
@@ -127,7 +127,7 @@
         </p>
       </div>
       <ul class="space-y-3 text-sm text-slate-300">
-        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Persistencia SwiftData sincronizada con CloudKit privado.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Persistencia privada SwiftData en el dispositivo (con esquema preparado para CloudKit opcional).</span></li>
         <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Cero dependencias externas de analítica o publicidad.</span></li>
         <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Regeneración reproducible de <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">Paladar.xcodeproj</code> con XcodeGen.</span></li>
       </ul>

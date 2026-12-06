@@ -309,7 +309,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Paladar.app/Paladar";
 			};
 			name = Release;
@@ -330,7 +330,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar;
 				PRODUCT_NAME = Paladar;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -350,7 +350,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar;
 				PRODUCT_NAME = Paladar;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -416,7 +416,6 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -475,7 +474,6 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -493,7 +491,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = es.wacko87.paladar.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Paladar.app/Paladar";
 			};
 			name = Debug;

@@ -15,7 +15,6 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
-    TARGETED_DEVICE_FAMILY: "1"
     ENABLE_PREVIEWS: YES
 
 targets:
@@ -32,6 +31,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.wacko87.paladar
         PRODUCT_NAME: Paladar
+        TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_FILE: Paladar/App/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         # Uncomment when using a paid Apple Developer Program account for CloudKit:
@@ -50,5 +50,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.wacko87.paladar.tests
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGNING_ALLOWED: NO

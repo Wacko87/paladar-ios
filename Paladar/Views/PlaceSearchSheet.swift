@@ -77,6 +77,9 @@ struct PlaceSearchSheet: View {
                     }
                 }
             }
+            .onAppear {
+                locationService.requestLocationPermissionIfNeeded()
+            }
         }
     }
 

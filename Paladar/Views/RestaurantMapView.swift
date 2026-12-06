@@ -4,6 +4,8 @@ import SwiftUI
 
 /// Interactive map displaying all saved restaurants with coordinates.
 struct RestaurantMapView: View {
+    @Environment(LocationSearchService.self) private var locationService
+
     @Query(sort: \Restaurant.lastVisitedAt, order: .reverse)
     private var restaurants: [Restaurant]
 
@@ -31,6 +33,8 @@ struct RestaurantMapView: View {
         NavigationStack {
             ZStack(alignment: .bottom) {
                 Map(position: $cameraPosition, selection: $selectedRestaurantID) {
+                    UserAnnotation()
+
                     ForEach(mappableRestaurants) { restaurant in
                         if let coordinate = restaurant.coordinate {
                             Marker(
@@ -47,6 +51,9 @@ struct RestaurantMapView: View {
                     MapUserLocationButton()
                     MapCompass()
                     MapScaleView()
+                }
+                .onAppear {
+                    locationService.requestLocationPermissionIfNeeded()
                 }
 
                 VStack(spacing: 12) {

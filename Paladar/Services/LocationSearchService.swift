@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import MapKit
 import Observation
@@ -17,7 +18,7 @@ struct PlaceSearchResult: Identifiable, Sendable {
 /// Manages MapKit autocomplete suggestions and place resolution.
 @MainActor
 @Observable
-final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
+final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate, CLLocationManagerDelegate {
     var query: String = "" {
         didSet {
             scheduleSearch(for: query)
@@ -29,6 +30,7 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
     var errorMessage: String?
 
     private let completer = MKLocalSearchCompleter()
+    private let locationManager = CLLocationManager()
     private var debounceTask: Task<Void, Never>?
     private var activeSearch: MKLocalSearch?
 
@@ -39,6 +41,20 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
         completer.pointOfInterestFilter = MKPointOfInterestFilter(including: [
             .restaurant, .cafe, .bakery, .brewery, .winery, .foodMarket
         ])
+        locationManager.delegate = self
+        locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
+
+    /// Requests When-In-Use location authorization if undetermined and biases MapKit search nearby.
+    func requestLocationPermissionIfNeeded() {
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            locationManager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            locationManager.requestLocation()
+        default:
+            break
+        }
     }
 
     private func scheduleSearch(for text: String) {
@@ -156,5 +172,33 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
             self.isSearching = false
             self.errorMessage = "No se pudieron cargar las sugerencias. Revisa tu conexión."
         }
+    }
+
+    // MARK: - CLLocationManagerDelegate
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let status = self.locationManager.authorizationStatus
+            if status == .authorizedWhenInUse || status == .authorizedAlways {
+                self.locationManager.requestLocation()
+            }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let coordinate = locations.last?.coordinate else { return }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.completer.region = MKCoordinateRegion(
+                center: coordinate,
+                latitudinalMeters: 25_000,
+                longitudinalMeters: 25_000
+            )
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        // Non-fatal: MapKit search still works globally without user location bias.
     }
 }
