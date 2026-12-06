@@ -50,12 +50,17 @@ struct RestaurantListView: View {
                         .listRowBackground(Color.clear)
                 } else {
                     ForEach(filteredRestaurants) { restaurant in
-                        NavigationLink {
-                            RestaurantDetailView(restaurant: restaurant)
-                        } label: {
+                        ZStack {
                             RestaurantRowView(restaurant: restaurant)
+
+                            NavigationLink {
+                                RestaurantDetailView(restaurant: restaurant)
+                            } label: {
+                                EmptyView()
+                            }
+                            .opacity(0)
                         }
-                        .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {

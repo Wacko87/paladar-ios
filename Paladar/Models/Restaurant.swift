@@ -39,6 +39,19 @@ enum Verdict: String, Codable, CaseIterable, Sendable, Identifiable {
         }
     }
 
+    var walletGradientColors: [Color] {
+        switch self {
+        case .repeatVisit:
+            [Color(red: 0.082, green: 0.502, blue: 0.239), Color(red: 0.086, green: 0.396, blue: 0.204)]
+        case .wantToTry:
+            [Color(red: 0.706, green: 0.325, blue: 0.035), Color(red: 0.573, green: 0.251, blue: 0.055)]
+        case .liked:
+            [Color(red: 0.114, green: 0.306, blue: 0.847), Color(red: 0.118, green: 0.251, blue: 0.686)]
+        case .disliked:
+            [Color(red: 0.247, green: 0.247, blue: 0.275), Color(red: 0.153, green: 0.153, blue: 0.165)]
+        }
+    }
+
     var sortPriority: Int {
         switch self {
         case .repeatVisit: 0

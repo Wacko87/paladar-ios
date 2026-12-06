@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// List row card summarizing a saved restaurant.
+/// Apple Wallet-style pass card summarizing a saved restaurant.
 struct RestaurantRowView: View {
     let restaurant: Restaurant
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+
         HStack(spacing: 12) {
             thumbnail
 
@@ -12,31 +14,37 @@ struct RestaurantRowView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(restaurant.name)
                         .font(.headline)
+                        .foregroundStyle(.white)
                         .lineLimit(1)
 
                     Spacer(minLength: 4)
 
-                    VerdictBadge(verdict: restaurant.verdict)
+                    Label(restaurant.verdict.title, systemImage: restaurant.verdict.systemImage)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.20), in: Capsule())
                 }
 
                 HStack(spacing: 6) {
                     Text(restaurant.cuisine)
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.white.opacity(0.88))
 
                     Text("•")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Color.white.opacity(0.55))
 
                     Text(restaurant.priceRange.rawValue)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Color.white.opacity(0.88))
 
                     if !restaurant.neighborhood.isEmpty {
                         Text("•")
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(Color.white.opacity(0.55))
                         Text(restaurant.neighborhood)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.white.opacity(0.82))
                             .lineLimit(1)
                     }
                 }
@@ -44,18 +52,29 @@ struct RestaurantRowView: View {
                 if !restaurant.favoriteDishes.isEmpty {
                     Label(restaurant.favoriteDishes, systemImage: "fork.knife")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.white.opacity(0.78))
                         .lineLimit(1)
                 } else if !restaurant.address.isEmpty {
                     Label(restaurant.address, systemImage: "mappin.and.ellipse")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.white.opacity(0.78))
                         .lineLimit(1)
                 }
             }
         }
-        .padding(12)
-        .liquidGlassContentCard(cornerRadius: 20)
+        .padding(14)
+        .background(
+            LinearGradient(
+                colors: restaurant.verdict.walletGradientColors,
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: shape
+        )
+        .overlay(
+            shape.stroke(Color.white.opacity(0.22), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.18), radius: 8, x: 0, y: 4)
     }
 
     @ViewBuilder
@@ -64,8 +83,12 @@ struct RestaurantRowView: View {
             image
                 .resizable()
                 .scaledToFill()
-                .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Color.white.opacity(0.28), lineWidth: 1)
+                )
         } else {
             placeholderIcon
         }
@@ -73,13 +96,13 @@ struct RestaurantRowView: View {
 
     private var placeholderIcon: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(restaurant.verdict.tintColor.opacity(0.12))
-                .frame(width: 56, height: 56)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white.opacity(0.16))
+                .frame(width: 52, height: 52)
 
-            Image(systemName: "fork.knife.circle.fill")
-                .font(.title2)
-                .foregroundStyle(restaurant.verdict.tintColor)
+            Image(systemName: "fork.knife")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white)
         }
     }
 }
