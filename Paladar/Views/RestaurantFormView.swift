@@ -1,7 +1,10 @@
 import MapKit
+import OSLog
 import PhotosUI
 import SwiftData
 import SwiftUI
+
+private let formLogger = Logger(subsystem: "es.wacko87.paladar", category: "RestaurantForm")
 
 /// Form sheet for creating a new restaurant or editing an existing one.
 struct RestaurantFormView: View {
@@ -102,13 +105,7 @@ struct RestaurantFormView: View {
                 }
 
                 Section("¿Qué tal la experiencia?") {
-                    Picker("Valoración", selection: $verdict) {
-                        ForEach(Verdict.allCases) { item in
-                            Label(item.title, systemImage: item.systemImage)
-                                .tag(item)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    VerdictPickerGrid(selection: $verdict)
 
                     Picker("Precio", selection: $priceRange) {
                         ForEach(PriceRange.allCases) { tier in
@@ -132,6 +129,18 @@ struct RestaurantFormView: View {
 
                     TextField("Notas (ambiente, reservas, si volverías…)", text: $notes, axis: .vertical)
                         .lineLimit(3...6)
+                }
+
+                Section("Contacto (opcional)") {
+                    TextField("Teléfono", text: $phoneNumber)
+                        .keyboardType(.phonePad)
+                        .textContentType(.telephoneNumber)
+
+                    TextField("Web (https://…)", text: $websiteURL)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                 }
 
                 Section("Foto") {
@@ -210,6 +219,8 @@ struct RestaurantFormView: View {
         let cleanNeighborhood = String(neighborhood.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
         let cleanDishes = String(favoriteDishes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1000))
         let cleanNotes = String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(3000))
+        let cleanPhone = String(phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        let cleanWebsite = String(websiteURL.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
 
         if let restaurant {
             restaurant.name = trimmedName
@@ -217,8 +228,8 @@ struct RestaurantFormView: View {
             restaurant.neighborhood = cleanNeighborhood
             restaurant.latitude = latitude
             restaurant.longitude = longitude
-            restaurant.phoneNumber = phoneNumber
-            restaurant.websiteURL = websiteURL
+            restaurant.phoneNumber = cleanPhone
+            restaurant.websiteURL = cleanWebsite
             restaurant.cuisine = cuisine
             restaurant.verdict = verdict
             restaurant.priceRange = priceRange
@@ -239,8 +250,8 @@ struct RestaurantFormView: View {
                 priceRange: priceRange,
                 favoriteDishes: cleanDishes,
                 notes: cleanNotes,
-                phoneNumber: phoneNumber,
-                websiteURL: websiteURL,
+                phoneNumber: cleanPhone,
+                websiteURL: cleanWebsite,
                 photoData: photoData,
                 lastVisitedAt: lastVisitedAt
             )
@@ -256,7 +267,11 @@ struct RestaurantFormView: View {
             SpotlightIndexer.index(newRestaurant)
         }
 
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            formLogger.error("Failed to save restaurant: \(error.localizedDescription)")
+        }
         dismiss()
     }
 }

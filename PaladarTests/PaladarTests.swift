@@ -136,14 +136,31 @@ struct PaladarTests {
         #expect(filePlace.safeWebsiteURL == nil)
     }
 
-    @Test("RestaurantExporter generates valid JSON file for non-empty restaurants")
+    @Test("Restaurant.safePhoneURL validates phone numbers cleanly")
+    func safePhoneURLValidation() {
+        let valid = Restaurant(name: "A", phoneNumber: "+34 913 65 42 52")
+        #expect(valid.safePhoneURL?.absoluteString == "tel:+34913654252")
+
+        let tooShort = Restaurant(name: "B", phoneNumber: "123")
+        #expect(tooShort.safePhoneURL == nil)
+
+        let empty = Restaurant(name: "C", phoneNumber: "")
+        #expect(empty.safePhoneURL == nil)
+    }
+
+    @Test("RestaurantExporter generates valid JSON file including phone and visits")
     @MainActor
     func exporterGeneratesValidJSON() throws {
-        let sample = Restaurant(name: "La Tasca", cuisine: "Española", verdict: .repeatVisit)
+        let sample = Restaurant(name: "La Tasca", cuisine: "Española", verdict: .repeatVisit, phoneNumber: "+34 600 111 222")
+        let visit = VisitLog(verdict: .repeatVisit, dishesOrdered: "Tortilla", restaurant: sample)
+        sample.visits = [visit]
+
         let url = try #require(RestaurantExporter.exportJSON(from: [sample]))
         let data = try Data(contentsOf: url)
         #expect(!data.isEmpty)
         let text = String(data: data, encoding: .utf8) ?? ""
         #expect(text.contains("La Tasca"))
+        #expect(text.contains("+34 600 111 222"))
+        #expect(text.contains("Tortilla"))
     }
 }

@@ -152,8 +152,17 @@ final class Restaurant {
         return components.url
     }
 
+    /// Returns a validated `tel:` URL for placing a phone call, or nil if invalid.
+    var safePhoneURL: URL? {
+        let allowed = CharacterSet(charactersIn: "+0123456789")
+        let digits = phoneNumber.unicodeScalars.filter { allowed.contains($0) }
+        let cleaned = String(String.UnicodeScalarView(digits))
+        guard cleaned.count >= 6 else { return nil }
+        return URL(string: "tel:\(cleaned)")
+    }
+
     var visitCount: Int {
-        max(1, visits?.count ?? 0)
+        visits?.count ?? 0
     }
 
     init(

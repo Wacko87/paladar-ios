@@ -10,8 +10,8 @@ import UIKit
 enum ImageProcessor {
     #if canImport(UIKit)
     @MainActor
-    private static let thumbnailCache: NSCache<NSNumber, UIImage> = {
-        let cache = NSCache<NSNumber, UIImage>()
+    private static let thumbnailCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
         cache.countLimit = 200
         return cache
     }()
@@ -27,12 +27,23 @@ enum ImageProcessor {
         #endif
     }
 
+    @MainActor
+    static func cachedThumbnail(for id: UUID, byteCount: Int) -> Image? {
+        #if canImport(UIKit)
+        let key = "\(id.uuidString)-\(byteCount)" as NSString
+        guard let cached = thumbnailCache.object(forKey: key) else { return nil }
+        return Image(uiImage: cached)
+        #else
+        return nil
+        #endif
+    }
+
     /// Downsamples and caches image data using ImageIO to keep list scrolling smooth.
     @MainActor
-    static func thumbnailImage(from data: Data?, maxPixelSize: CGFloat = 140) -> Image? {
+    static func thumbnailImage(from data: Data?, cacheID: UUID? = nil, maxPixelSize: CGFloat = 140) -> Image? {
         guard let data else { return nil }
         #if canImport(UIKit)
-        let cacheKey = NSNumber(value: data.hashValue)
+        let cacheKey = (cacheID.map { "\($0.uuidString)-\(data.count)" } ?? "hash-\(data.hashValue)") as NSString
         if let cached = thumbnailCache.object(forKey: cacheKey) {
             return Image(uiImage: cached)
         }
@@ -42,6 +53,28 @@ enum ImageProcessor {
         let uiImage = UIImage(cgImage: cgImage)
         thumbnailCache.setObject(uiImage, forKey: cacheKey)
         return Image(uiImage: uiImage)
+        #else
+        return nil
+        #endif
+    }
+
+    /// Downsamples image data off the main actor and stores it in `thumbnailCache`.
+    static func loadThumbnailAsync(from data: Data?, cacheID: UUID, maxPixelSize: CGFloat = 140) async -> Image? {
+        guard let data else { return nil }
+        if let cached = await cachedThumbnail(for: cacheID, byteCount: data.count) {
+            return cached
+        }
+        let cgImage = await Task.detached(priority: .userInitiated) {
+            downsampleCGImage(from: data, maxPixelSize: maxPixelSize)
+        }.value
+        guard let cgImage else { return nil }
+        #if canImport(UIKit)
+        return await MainActor.run {
+            let uiImage = UIImage(cgImage: cgImage)
+            let key = "\(cacheID.uuidString)-\(data.count)" as NSString
+            thumbnailCache.setObject(uiImage, forKey: key)
+            return Image(uiImage: uiImage)
+        }
         #else
         return nil
         #endif

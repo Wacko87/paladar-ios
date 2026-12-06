@@ -1,5 +1,14 @@
 import Foundation
 
+/// Codable representation of a visit log entry for JSON backup export.
+struct ExportedVisitLog: Codable, Sendable {
+    let id: UUID
+    let date: Date
+    let verdict: String
+    let dishesOrdered: String
+    let notes: String
+}
+
 /// Codable representation of a restaurant for JSON backup export.
 struct ExportedRestaurant: Codable, Sendable {
     let id: UUID
@@ -13,29 +22,45 @@ struct ExportedRestaurant: Codable, Sendable {
     let priceRange: String
     let favoriteDishes: String
     let notes: String
+    let phoneNumber: String
     let websiteURL: String
     let lastVisitedAt: Date
+    let visits: [ExportedVisitLog]
 }
 
 /// Generates a JSON backup file in the temporary directory for sharing/exporting.
 enum RestaurantExporter {
     @MainActor
     static func exportJSON(from restaurants: [Restaurant]) -> URL? {
-        let payload = restaurants.map {
-            ExportedRestaurant(
-                id: $0.id,
-                name: $0.name,
-                address: $0.address,
-                neighborhood: $0.neighborhood,
-                latitude: $0.latitude,
-                longitude: $0.longitude,
-                cuisine: $0.cuisine,
-                verdict: $0.verdict.title,
-                priceRange: $0.priceRange.rawValue,
-                favoriteDishes: $0.favoriteDishes,
-                notes: $0.notes,
-                websiteURL: $0.websiteURL,
-                lastVisitedAt: $0.lastVisitedAt
+        let payload = restaurants.map { restaurant in
+            let exportedVisits = (restaurant.visits ?? [])
+                .sorted { $0.date > $1.date }
+                .map {
+                    ExportedVisitLog(
+                        id: $0.id,
+                        date: $0.date,
+                        verdict: $0.verdict.title,
+                        dishesOrdered: $0.dishesOrdered,
+                        notes: $0.notes
+                    )
+                }
+
+            return ExportedRestaurant(
+                id: restaurant.id,
+                name: restaurant.name,
+                address: restaurant.address,
+                neighborhood: restaurant.neighborhood,
+                latitude: restaurant.latitude,
+                longitude: restaurant.longitude,
+                cuisine: restaurant.cuisine,
+                verdict: restaurant.verdict.title,
+                priceRange: restaurant.priceRange.rawValue,
+                favoriteDishes: restaurant.favoriteDishes,
+                notes: restaurant.notes,
+                phoneNumber: restaurant.phoneNumber,
+                websiteURL: restaurant.websiteURL,
+                lastVisitedAt: restaurant.lastVisitedAt,
+                visits: exportedVisits
             )
         }
 

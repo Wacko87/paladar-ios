@@ -3,6 +3,7 @@ import SwiftUI
 /// Apple Wallet-style pass card summarizing a saved restaurant.
 struct RestaurantRowView: View {
     let restaurant: Restaurant
+    @State private var thumbnailImage: Image?
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -66,11 +67,23 @@ struct RestaurantRowView: View {
             shape.stroke(Color.white.opacity(0.24), lineWidth: 1)
         )
         .shadow(color: Color.black.opacity(0.24), radius: 7, x: 0, y: -3)
+        .accessibilityElement(children: .combine)
+        .task(id: restaurant.photoData) {
+            if let data = restaurant.photoData {
+                if let cached = ImageProcessor.cachedThumbnail(for: restaurant.id, byteCount: data.count) {
+                    thumbnailImage = cached
+                } else {
+                    thumbnailImage = await ImageProcessor.loadThumbnailAsync(from: data, cacheID: restaurant.id)
+                }
+            } else {
+                thumbnailImage = nil
+            }
+        }
     }
 
     @ViewBuilder
     private var thumbnail: some View {
-        if let image = ImageProcessor.thumbnailImage(from: restaurant.photoData) {
+        if let image = thumbnailImage ?? restaurant.photoData.flatMap({ ImageProcessor.cachedThumbnail(for: restaurant.id, byteCount: $0.count) }) {
             image
                 .resizable()
                 .scaledToFill()

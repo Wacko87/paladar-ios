@@ -1,6 +1,9 @@
 import MapKit
+import OSLog
 import SwiftData
 import SwiftUI
+
+private let detailLogger = Logger(subsystem: "es.wacko87.paladar", category: "RestaurantDetail")
 
 /// Full detail view for a saved restaurant, including map preview, notes, and visit log.
 struct RestaurantDetailView: View {
@@ -95,8 +98,13 @@ struct RestaurantDetailView: View {
             titleVisibility: .visible
         ) {
             Button("Eliminar", role: .destructive) {
+                SpotlightIndexer.remove(id: restaurant.id)
                 modelContext.delete(restaurant)
-                try? modelContext.save()
+                do {
+                    try modelContext.save()
+                } catch {
+                    detailLogger.error("Failed to delete restaurant: \(error.localizedDescription)")
+                }
                 dismiss()
             }
             Button("Cancelar", role: .cancel) {}
@@ -185,6 +193,16 @@ struct RestaurantDetailView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
+
+            if let phoneURL = restaurant.safePhoneURL {
+                Link(destination: phoneURL) {
+                    Label("Llamar", systemImage: "phone.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
 
             if let websiteURL = restaurant.safeWebsiteURL {
                 Link(destination: websiteURL) {
@@ -279,8 +297,10 @@ struct RestaurantDetailView: View {
                                 deleteVisit(visit)
                             } label: {
                                 Image(systemName: "trash")
-                                    .font(.caption)
+                                    .font(.subheadline)
                                     .foregroundStyle(.secondary)
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Eliminar visita")
@@ -310,7 +330,11 @@ struct RestaurantDetailView: View {
         if let latest = remaining.map(\.date).max() {
             restaurant.lastVisitedAt = latest
         }
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            detailLogger.error("Failed to delete visit: \(error.localizedDescription)")
+        }
     }
 }
 
@@ -336,12 +360,12 @@ private struct AddVisitSheet: View {
             Form {
                 DatePicker("Fecha", selection: $date, displayedComponents: .date)
 
-                Picker("Valoración", selection: $verdict) {
-                    ForEach(Verdict.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Valoración")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    VerdictPickerGrid(selection: $verdict)
                 }
-                .pickerStyle(.segmented)
 
                 TextField("Platos pedidos", text: $dishesOrdered, axis: .vertical)
                     .lineLimit(2...4)
@@ -369,7 +393,12 @@ private struct AddVisitSheet: View {
                         if date > restaurant.lastVisitedAt {
                             restaurant.lastVisitedAt = date
                         }
-                        try? modelContext.save()
+                        SpotlightIndexer.index(restaurant)
+                        do {
+                            try modelContext.save()
+                        } catch {
+                            detailLogger.error("Failed to save visit: \(error.localizedDescription)")
+                        }
                         dismiss()
                     }
                     .fontWeight(.semibold)

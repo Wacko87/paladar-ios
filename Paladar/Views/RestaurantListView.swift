@@ -1,9 +1,14 @@
+import OSLog
 import SwiftData
 import SwiftUI
+
+private let listLogger = Logger(subsystem: "es.wacko87.paladar", category: "RestaurantList")
 
 /// Main searchable and filterable list of visited restaurants.
 struct RestaurantListView: View {
     @Environment(\.modelContext) private var modelContext
+
+    @Binding var spotlightRestaurantID: UUID?
 
     @Query(sort: \Restaurant.lastVisitedAt, order: .reverse)
     private var restaurants: [Restaurant]
@@ -12,6 +17,10 @@ struct RestaurantListView: View {
     @State private var showingAddSheet = false
     @State private var showingPrivacySheet = false
     @State private var randomPick: Restaurant?
+
+    init(spotlightRestaurantID: Binding<UUID?> = .constant(nil)) {
+        _spotlightRestaurantID = spotlightRestaurantID
+    }
 
     private var filteredRestaurants: [Restaurant] {
         filter.apply(to: restaurants)
@@ -103,6 +112,12 @@ struct RestaurantListView: View {
             }
             .navigationDestination(item: $randomPick) { restaurant in
                 RestaurantDetailView(restaurant: restaurant)
+            }
+            .onChange(of: spotlightRestaurantID) { _, newID in
+                openSpotlightRestaurant(id: newID)
+            }
+            .onAppear {
+                openSpotlightRestaurant(id: spotlightRestaurantID)
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: randomPick?.id)
             .sensoryFeedback(.selection, trigger: filter.selectedVerdict)
@@ -257,13 +272,30 @@ struct RestaurantListView: View {
 
     private func toggleRepeatVerdict(for restaurant: Restaurant) {
         restaurant.verdict = (restaurant.verdict == .repeatVisit) ? .liked : .repeatVisit
-        try? modelContext.save()
+        SpotlightIndexer.index(restaurant)
+        do {
+            try modelContext.save()
+        } catch {
+            listLogger.error("Failed to save verdict toggle: \(error.localizedDescription)")
+        }
     }
 
     private func deleteRestaurant(_ restaurant: Restaurant) {
         SpotlightIndexer.remove(id: restaurant.id)
         modelContext.delete(restaurant)
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            listLogger.error("Failed to delete restaurant: \(error.localizedDescription)")
+        }
+    }
+
+    private func openSpotlightRestaurant(id: UUID?) {
+        guard let id else { return }
+        if let match = restaurants.first(where: { $0.id == id }) {
+            randomPick = match
+            spotlightRestaurantID = nil
+        }
     }
 
     private func pickRandomRestaurant() {
