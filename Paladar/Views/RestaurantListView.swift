@@ -23,70 +23,60 @@ struct RestaurantListView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if !restaurants.isEmpty {
-                    BentoStatsHeader(
-                        totalCount: restaurants.count,
-                        repeatCount: restaurants.count { $0.verdict == .repeatVisit },
-                        isRepeatFilterActive: filter.selectedVerdict == .repeatVisit,
-                        onTapTotal: { filter.selectedVerdict = nil },
-                        onTapRepeat: {
-                            filter.selectedVerdict = (filter.selectedVerdict == .repeatVisit) ? nil : .repeatVisit
-                        }
-                    )
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-
-                    verdictFilterStrip
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                }
-
-                if filteredRestaurants.isEmpty {
-                    emptyStateView
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                } else {
-                    ForEach(filteredRestaurants) { restaurant in
-                        ZStack {
-                            RestaurantRowView(restaurant: restaurant)
-
-                            NavigationLink {
-                                RestaurantDetailView(restaurant: restaurant)
-                            } label: {
-                                EmptyView()
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    if !restaurants.isEmpty {
+                        BentoStatsHeader(
+                            totalCount: restaurants.count,
+                            repeatCount: restaurants.count { $0.verdict == .repeatVisit },
+                            isRepeatFilterActive: filter.selectedVerdict == .repeatVisit,
+                            onTapTotal: { filter.selectedVerdict = nil },
+                            onTapRepeat: {
+                                filter.selectedVerdict = (filter.selectedVerdict == .repeatVisit) ? nil : .repeatVisit
                             }
-                            .opacity(0)
-                        }
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            Button {
-                                toggleRepeatVerdict(for: restaurant)
-                            } label: {
-                                Label(
-                                    restaurant.verdict == .repeatVisit ? "Me gustó" : "Repetiría",
-                                    systemImage: restaurant.verdict == .repeatVisit ? "hand.thumbsup.fill" : "heart.fill"
-                                )
-                            }
-                            .tint(restaurant.verdict == .repeatVisit ? .blue : .green)
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
-                                deleteRestaurant(restaurant)
-                            } label: {
-                                Label("Eliminar", systemImage: "trash")
+                        )
+
+                        verdictFilterStrip
+                    }
+
+                    if filteredRestaurants.isEmpty {
+                        emptyStateView
+                            .padding(.top, 20)
+                    } else {
+                        LazyVStack(spacing: -14) {
+                            ForEach(Array(filteredRestaurants.enumerated()), id: \.element.id) { index, restaurant in
+                                NavigationLink {
+                                    RestaurantDetailView(restaurant: restaurant)
+                                } label: {
+                                    RestaurantRowView(restaurant: restaurant)
+                                }
+                                .buttonStyle(.plain)
+                                .zIndex(Double(index))
+                                .contextMenu {
+                                    Button {
+                                        toggleRepeatVerdict(for: restaurant)
+                                    } label: {
+                                        Label(
+                                            restaurant.verdict == .repeatVisit ? "Marcar como Me gustó" : "Marcar como Repetiría",
+                                            systemImage: restaurant.verdict == .repeatVisit ? "hand.thumbsup.fill" : "heart.fill"
+                                        )
+                                    }
+
+                                    Button(role: .destructive) {
+                                        deleteRestaurant(restaurant)
+                                    } label: {
+                                        Label("Eliminar", systemImage: "trash")
+                                    }
+                                }
                             }
                         }
+                        .padding(.top, 4)
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(LiquidGlassBackground())
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Paladar")
             .searchable(text: $filter.searchText, prompt: "Nombre, barrio, cocina o plato")
             .toolbar {
