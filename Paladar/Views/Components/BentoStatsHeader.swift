@@ -9,6 +9,7 @@ struct BentoStatsHeader: View {
     let onTapRepeat: () -> Void
 
     var body: some View {
+        #if compiler(>=6.2)
         if #available(iOS 26, *) {
             GlassEffectContainer(spacing: 12) {
                 cardsRow
@@ -16,6 +17,9 @@ struct BentoStatsHeader: View {
         } else {
             cardsRow
         }
+        #else
+        cardsRow
+        #endif
     }
 
     private var cardsRow: some View {

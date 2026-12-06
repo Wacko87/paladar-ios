@@ -74,34 +74,47 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate {
         let search = MKLocalSearch(request: request)
         activeSearch = search
 
+        let title = completion.title
+        let subtitle = completion.subtitle
+
         do {
-            let response = try await search.start()
-            guard let item = response.mapItems.first else { return nil }
-            let coordinate = item.placemark.coordinate
-            let placemark = item.placemark
+            return try await withCheckedThrowingContinuation { continuation in
+                search.start { response, error in
+                    if let error {
+                        continuation.resume(throwing: error)
+                        return
+                    }
+                    guard let item = response?.mapItems.first else {
+                        continuation.resume(returning: nil)
+                        return
+                    }
+                    let coordinate = item.placemark.coordinate
+                    let placemark = item.placemark
 
-            let streetParts = [placemark.thoroughfare, placemark.subThoroughfare]
-                .compactMap { $0 }
-                .joined(separator: " ")
-            let cityParts = [placemark.locality, placemark.administrativeArea]
-                .compactMap { $0 }
-                .joined(separator: ", ")
+                    let streetParts = [placemark.thoroughfare, placemark.subThoroughfare]
+                        .compactMap { $0 }
+                        .joined(separator: " ")
+                    let cityParts = [placemark.locality, placemark.administrativeArea]
+                        .compactMap { $0 }
+                        .joined(separator: ", ")
 
-            let formattedAddress = [streetParts, cityParts]
-                .filter { !$0.isEmpty }
-                .joined(separator: ", ")
+                    let formattedAddress = [streetParts, cityParts]
+                        .filter { !$0.isEmpty }
+                        .joined(separator: ", ")
 
-            let neighborhood = placemark.subLocality ?? placemark.locality ?? ""
+                    let neighborhood = placemark.subLocality ?? placemark.locality ?? ""
 
-            return PlaceSearchResult(
-                name: item.name ?? completion.title,
-                address: formattedAddress.isEmpty ? completion.subtitle : formattedAddress,
-                neighborhood: neighborhood,
-                latitude: coordinate.latitude,
-                longitude: coordinate.longitude,
-                phoneNumber: item.phoneNumber ?? "",
-                websiteURL: item.url?.absoluteString ?? ""
-            )
+                    continuation.resume(returning: PlaceSearchResult(
+                        name: item.name ?? title,
+                        address: formattedAddress.isEmpty ? subtitle : formattedAddress,
+                        neighborhood: neighborhood,
+                        latitude: coordinate.latitude,
+                        longitude: coordinate.longitude,
+                        phoneNumber: item.phoneNumber ?? "",
+                        websiteURL: item.url?.absoluteString ?? ""
+                    ))
+                }
+            }
         } catch is CancellationError {
             return nil
         } catch let error as MKError where error.code == .placemarkNotFound || error.code == .unknown {

@@ -80,6 +80,7 @@ struct LiquidGlassControlModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        #if compiler(>=6.2)
         if #available(iOS 26, *) {
             if let tint, isHighlighted {
                 content
@@ -89,26 +90,34 @@ struct LiquidGlassControlModifier: ViewModifier {
                     .glassEffect(.regular.interactive(), in: shape)
             }
         } else {
-            let baseFill = colorScheme == .dark ? Color.white.opacity(0.07) : Color.white.opacity(0.55)
-            let baseStroke = colorScheme == .dark ? Color.white.opacity(0.16) : Color.white.opacity(0.9)
-            let shadowColor = colorScheme == .dark
-                ? Color.black.opacity(0.28)
-                : Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06)
-
-            content
-                .background(.ultraThinMaterial, in: shape)
-                .background(
-                    (isHighlighted && tint != nil ? tint!.opacity(0.16) : baseFill),
-                    in: shape
-                )
-                .overlay(
-                    shape.stroke(
-                        isHighlighted && tint != nil ? tint!.opacity(0.65) : baseStroke,
-                        lineWidth: isHighlighted ? 1.5 : 1
-                    )
-                )
-                .shadow(color: shadowColor, radius: 12, x: 0, y: 5)
+            fallbackView(content: content, shape: shape)
         }
+        #else
+        fallbackView(content: content, shape: shape)
+        #endif
+    }
+
+    @ViewBuilder
+    private func fallbackView(content: Content, shape: RoundedRectangle) -> some View {
+        let baseFill = colorScheme == .dark ? Color.white.opacity(0.07) : Color.white.opacity(0.55)
+        let baseStroke = colorScheme == .dark ? Color.white.opacity(0.16) : Color.white.opacity(0.9)
+        let shadowColor = colorScheme == .dark
+            ? Color.black.opacity(0.28)
+            : Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06)
+
+        content
+            .background(.ultraThinMaterial, in: shape)
+            .background(
+                (isHighlighted && tint != nil ? tint!.opacity(0.16) : baseFill),
+                in: shape
+            )
+            .overlay(
+                shape.stroke(
+                    isHighlighted && tint != nil ? tint!.opacity(0.65) : baseStroke,
+                    lineWidth: isHighlighted ? 1.5 : 1
+                )
+            )
+            .shadow(color: shadowColor, radius: 12, x: 0, y: 5)
     }
 }
 
@@ -126,6 +135,7 @@ struct LiquidGlassChipModifier: ViewModifier {
             ? Color.white.opacity(0.18)
             : Color.white.opacity(0.88)
 
+        #if compiler(>=6.2)
         if #available(iOS 26, *) {
             content
                 .foregroundStyle(isSelected ? Color.white : Color.primary)
@@ -136,22 +146,30 @@ struct LiquidGlassChipModifier: ViewModifier {
                     in: Capsule()
                 )
         } else {
-            content
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
-                .background(
-                    isSelected
-                        ? AnyShapeStyle(selectedFill)
-                        : AnyShapeStyle(.ultraThinMaterial),
-                    in: Capsule()
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(
-                            isSelected ? Color.clear : unselectedBorder,
-                            lineWidth: 1
-                        )
-                )
+            fallbackChip(content: content, selectedFill: selectedFill, unselectedBorder: unselectedBorder)
         }
+        #else
+        fallbackChip(content: content, selectedFill: selectedFill, unselectedBorder: unselectedBorder)
+        #endif
+    }
+
+    @ViewBuilder
+    private func fallbackChip(content: Content, selectedFill: Color, unselectedBorder: Color) -> some View {
+        content
+            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .background(
+                isSelected
+                    ? AnyShapeStyle(selectedFill)
+                    : AnyShapeStyle(.ultraThinMaterial),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule()
+                    .stroke(
+                        isSelected ? Color.clear : unselectedBorder,
+                        lineWidth: 1
+                    )
+            )
     }
 }
 
