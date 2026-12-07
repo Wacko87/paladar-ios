@@ -32,6 +32,7 @@ struct RestaurantFormView: View {
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var decodedImage: Image?
     @State private var showingPlaceSearch = false
+    @State private var saveErrorMessage: String?
 
     private var isEditing: Bool { restaurant != nil }
 
@@ -208,6 +209,7 @@ struct RestaurantFormView: View {
             .task(id: photoData) {
                 decodedImage = ImageProcessor.swiftUIImage(from: photoData)
             }
+            .persistenceErrorAlert($saveErrorMessage)
         }
     }
 
@@ -269,9 +271,10 @@ struct RestaurantFormView: View {
 
         do {
             try modelContext.save()
+            dismiss()
         } catch {
-            formLogger.error("Failed to save restaurant: \(error.localizedDescription)")
+            formLogger.error("Failed to save restaurant: \(error.localizedDescription, privacy: .public)")
+            saveErrorMessage = "No se pudo guardar el restaurante."
         }
-        dismiss()
     }
 }

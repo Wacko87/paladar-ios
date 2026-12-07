@@ -28,8 +28,12 @@ struct ExportedRestaurant: Codable, Sendable {
     let visits: [ExportedVisitLog]
 }
 
-/// Generates a JSON backup file in the temporary directory for sharing/exporting.
+/// Generates a protected JSON backup file in the temporary directory for sharing/exporting.
 enum RestaurantExporter {
+    static var backupFileURL: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("paladar-backup.json")
+    }
+
     @MainActor
     static func exportJSON(from restaurants: [Restaurant]) -> URL? {
         let payload = restaurants.map { restaurant in
@@ -69,12 +73,16 @@ enum RestaurantExporter {
         encoder.dateEncodingStrategy = .iso8601
 
         guard let data = try? encoder.encode(payload) else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("paladar-backup.json")
+        let url = backupFileURL
         do {
-            try data.write(to: url, options: .atomic)
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
             return nil
         }
+    }
+
+    static func cleanupBackupFile() {
+        try? FileManager.default.removeItem(at: backupFileURL)
     }
 }

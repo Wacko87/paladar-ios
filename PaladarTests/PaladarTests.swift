@@ -134,21 +134,36 @@ struct PaladarTests {
 
         let filePlace = Restaurant(name: "D", websiteURL: "file:///etc/passwd")
         #expect(filePlace.safeWebsiteURL == nil)
+
+        let noHost = Restaurant(name: "E", websiteURL: "https:///path")
+        #expect(noHost.safeWebsiteURL == nil)
+
+        let embeddedCreds = Restaurant(name: "F", websiteURL: "https://user:pass@paladar.app")
+        #expect(embeddedCreds.safeWebsiteURL == nil)
+
+        let noDotHost = Restaurant(name: "G", websiteURL: "https://intranet")
+        #expect(noDotHost.safeWebsiteURL == nil)
     }
 
-    @Test("Restaurant.safePhoneURL validates phone numbers cleanly")
+    @Test("Restaurant.safePhoneURL validates E.164 bounds and rejects malformed inputs")
     func safePhoneURLValidation() {
         let valid = Restaurant(name: "A", phoneNumber: "+34 913 65 42 52")
         #expect(valid.safePhoneURL?.absoluteString == "tel:+34913654252")
 
-        let tooShort = Restaurant(name: "B", phoneNumber: "123")
+        let midPlus = Restaurant(name: "B", phoneNumber: "123+456+789")
+        #expect(midPlus.safePhoneURL?.absoluteString == "tel:123456789")
+
+        let tooLong = Restaurant(name: "C", phoneNumber: "+123456789012345678")
+        #expect(tooLong.safePhoneURL == nil)
+
+        let tooShort = Restaurant(name: "D", phoneNumber: "123")
         #expect(tooShort.safePhoneURL == nil)
 
-        let empty = Restaurant(name: "C", phoneNumber: "")
+        let empty = Restaurant(name: "E", phoneNumber: "")
         #expect(empty.safePhoneURL == nil)
     }
 
-    @Test("RestaurantExporter generates valid JSON file including phone and visits")
+    @Test("RestaurantExporter writes protected backup and cleans up tmp file")
     @MainActor
     func exporterGeneratesValidJSON() throws {
         let sample = Restaurant(name: "La Tasca", cuisine: "Española", verdict: .repeatVisit, phoneNumber: "+34 600 111 222")
@@ -156,11 +171,28 @@ struct PaladarTests {
         sample.visits = [visit]
 
         let url = try #require(RestaurantExporter.exportJSON(from: [sample]))
+        #expect(FileManager.default.fileExists(atPath: url.path))
         let data = try Data(contentsOf: url)
         #expect(!data.isEmpty)
         let text = String(data: data, encoding: .utf8) ?? ""
         #expect(text.contains("La Tasca"))
         #expect(text.contains("+34 600 111 222"))
         #expect(text.contains("Tortilla"))
+
+        RestaurantExporter.cleanupBackupFile()
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
+    @Test("SpotlightIndexer respects user privacy preference toggle")
+    @MainActor
+    func spotlightPrivacyToggle() {
+        let original = SpotlightIndexer.isEnabled
+        defer { SpotlightIndexer.setEnabled(original) }
+
+        SpotlightIndexer.setEnabled(false)
+        #expect(SpotlightIndexer.isEnabled == false)
+
+        SpotlightIndexer.setEnabled(true)
+        #expect(SpotlightIndexer.isEnabled == true)
     }
 }

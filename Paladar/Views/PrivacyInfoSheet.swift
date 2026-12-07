@@ -7,6 +7,7 @@ struct PrivacyInfoSheet: View {
     @Query(sort: \Restaurant.name) private var restaurants: [Restaurant]
 
     @State private var exportURL: URL?
+    @State private var spotlightEnabled: Bool = SpotlightIndexer.isEnabled
 
     private let privacyPolicyURL = URL(string: "https://github.com/Wacko87/paladar-ios/blob/main/PrivacyPolicy.md")!
 
@@ -38,6 +39,13 @@ struct PrivacyInfoSheet: View {
                     Link(destination: privacyPolicyURL) {
                         Label("Leer Política de Privacidad completa", systemImage: "doc.text")
                     }
+
+                    Toggle(isOn: $spotlightEnabled) {
+                        Label("Indexar en búsqueda Spotlight", systemImage: "magnifyingglass")
+                    }
+                    .onChange(of: spotlightEnabled) { _, newValue in
+                        SpotlightIndexer.setEnabled(newValue, restaurants: restaurants)
+                    }
                 }
 
                 Section("Copia de seguridad") {
@@ -68,6 +76,9 @@ struct PrivacyInfoSheet: View {
             }
             .task(id: restaurants.count) {
                 exportURL = restaurants.isEmpty ? nil : RestaurantExporter.exportJSON(from: restaurants)
+            }
+            .onDisappear {
+                RestaurantExporter.cleanupBackupFile()
             }
         }
     }

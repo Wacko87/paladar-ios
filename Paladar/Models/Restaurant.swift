@@ -138,12 +138,17 @@ final class Restaurant {
         return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
 
-    /// Returns a validated HTTPS URL (upgrading HTTP to HTTPS) and rejects unsafe schemes.
+    /// Returns a validated HTTPS URL (upgrading HTTP to HTTPS) and rejects unsafe schemes, empty hosts, or embedded credentials.
     var safeWebsiteURL: URL? {
         let trimmed = websiteURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard var components = URLComponents(string: trimmed),
               let scheme = components.scheme?.lowercased(),
-              scheme == "https" || scheme == "http" else {
+              scheme == "https" || scheme == "http",
+              let host = components.host,
+              !host.isEmpty,
+              host.contains("."),
+              components.user == nil,
+              components.password == nil else {
             return nil
         }
         if scheme == "http" {
@@ -152,13 +157,13 @@ final class Restaurant {
         return components.url
     }
 
-    /// Returns a validated `tel:` URL for placing a phone call, or nil if invalid.
+    /// Returns a validated E.164-like `tel:` URL for placing a phone call, or nil if invalid.
     var safePhoneURL: URL? {
-        let allowed = CharacterSet(charactersIn: "+0123456789")
-        let digits = phoneNumber.unicodeScalars.filter { allowed.contains($0) }
-        let cleaned = String(String.UnicodeScalarView(digits))
-        guard cleaned.count >= 6 else { return nil }
-        return URL(string: "tel:\(cleaned)")
+        let trimmed = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasLeadingPlus = trimmed.hasPrefix("+")
+        let digits = String(trimmed.unicodeScalars.filter { $0.value >= 48 && $0.value <= 57 }.map(Character.init))
+        guard (6...15).contains(digits.count) else { return nil }
+        return URL(string: "tel:\(hasLeadingPlus ? "+" : "")\(digits)")
     }
 
     var visitCount: Int {

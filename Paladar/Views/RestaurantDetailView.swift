@@ -16,6 +16,7 @@ struct RestaurantDetailView: View {
     @State private var showingAddVisitSheet = false
     @State private var showingDeleteConfirmation = false
     @State private var heroImage: Image?
+    @State private var saveErrorMessage: String?
 
     private var sortedVisits: [VisitLog] {
         (restaurant.visits ?? []).sorted { $0.date > $1.date }
@@ -102,15 +103,17 @@ struct RestaurantDetailView: View {
                 modelContext.delete(restaurant)
                 do {
                     try modelContext.save()
+                    dismiss()
                 } catch {
-                    detailLogger.error("Failed to delete restaurant: \(error.localizedDescription)")
+                    detailLogger.error("Failed to delete restaurant: \(error.localizedDescription, privacy: .public)")
+                    saveErrorMessage = "No se pudo eliminar el restaurante."
                 }
-                dismiss()
             }
             Button("Cancelar", role: .cancel) {}
         } message: {
             Text("Se eliminará el restaurante y su historial de visitas.")
         }
+        .persistenceErrorAlert($saveErrorMessage)
     }
 
     @ViewBuilder
@@ -333,7 +336,8 @@ struct RestaurantDetailView: View {
         do {
             try modelContext.save()
         } catch {
-            detailLogger.error("Failed to delete visit: \(error.localizedDescription)")
+            detailLogger.error("Failed to delete visit: \(error.localizedDescription, privacy: .public)")
+            saveErrorMessage = "No se pudo eliminar la visita."
         }
     }
 }
@@ -349,6 +353,7 @@ private struct AddVisitSheet: View {
     @State private var verdict: Verdict = .repeatVisit
     @State private var dishesOrdered: String = ""
     @State private var notes: String = ""
+    @State private var saveErrorMessage: String?
 
     init(restaurant: Restaurant) {
         self.restaurant = restaurant
@@ -396,14 +401,16 @@ private struct AddVisitSheet: View {
                         SpotlightIndexer.index(restaurant)
                         do {
                             try modelContext.save()
+                            dismiss()
                         } catch {
-                            detailLogger.error("Failed to save visit: \(error.localizedDescription)")
+                            detailLogger.error("Failed to save visit: \(error.localizedDescription, privacy: .public)")
+                            saveErrorMessage = "No se pudo guardar la visita."
                         }
-                        dismiss()
                     }
                     .fontWeight(.semibold)
                 }
             }
+            .persistenceErrorAlert($saveErrorMessage)
         }
     }
 }

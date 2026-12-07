@@ -17,6 +17,7 @@ struct RestaurantListView: View {
     @State private var showingAddSheet = false
     @State private var showingPrivacySheet = false
     @State private var randomPick: Restaurant?
+    @State private var saveErrorMessage: String?
 
     init(spotlightRestaurantID: Binding<UUID?> = .constant(nil)) {
         _spotlightRestaurantID = spotlightRestaurantID
@@ -127,6 +128,7 @@ struct RestaurantListView: View {
             .sheet(isPresented: $showingPrivacySheet) {
                 PrivacyInfoSheet()
             }
+            .persistenceErrorAlert($saveErrorMessage)
         }
     }
 
@@ -276,7 +278,8 @@ struct RestaurantListView: View {
         do {
             try modelContext.save()
         } catch {
-            listLogger.error("Failed to save verdict toggle: \(error.localizedDescription)")
+            listLogger.error("Failed to save verdict toggle: \(error.localizedDescription, privacy: .public)")
+            saveErrorMessage = "No se pudo guardar el cambio de valoración."
         }
     }
 
@@ -286,7 +289,8 @@ struct RestaurantListView: View {
         do {
             try modelContext.save()
         } catch {
-            listLogger.error("Failed to delete restaurant: \(error.localizedDescription)")
+            listLogger.error("Failed to delete restaurant: \(error.localizedDescription, privacy: .public)")
+            saveErrorMessage = "No se pudo eliminar el restaurante."
         }
     }
 

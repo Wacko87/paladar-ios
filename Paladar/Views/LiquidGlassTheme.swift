@@ -185,4 +185,20 @@ extension View {
     func liquidGlassChip(tint: Color = .accentColor, isSelected: Bool) -> some View {
         modifier(LiquidGlassChipModifier(tint: tint, isSelected: isSelected))
     }
+
+    func persistenceErrorAlert(_ message: Binding<String?>) -> some View {
+        alert(
+            "Error al guardar",
+            isPresented: Binding(
+                get: { message.wrappedValue != nil },
+                set: { if !$0 { message.wrappedValue = nil } }
+            )
+        ) {
+            Button("Aceptar", role: .cancel) {
+                message.wrappedValue = nil
+            }
+        } message: {
+            Text(message.wrappedValue ?? "No se pudieron guardar los cambios.")
+        }
+    }
 }
