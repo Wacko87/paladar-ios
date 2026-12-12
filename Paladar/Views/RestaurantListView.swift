@@ -1,19 +1,16 @@
-import OSLog
 import SwiftData
 import SwiftUI
-
-private let listLogger = Logger(subsystem: "es.wacko87.paladar", category: "RestaurantList")
 
 /// Main searchable and filterable list of visited restaurants.
 struct RestaurantListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(RestaurantCatalog.self) private var catalog
 
     @Binding var spotlightRestaurantID: UUID?
 
     @Query(sort: \Restaurant.lastVisitedAt, order: .reverse)
     private var restaurants: [Restaurant]
 
-    @State private var filter = RestaurantFilter()
     @State private var showingAddSheet = false
     @State private var showingPrivacySheet = false
     @State private var randomPick: Restaurant?
@@ -24,11 +21,15 @@ struct RestaurantListView: View {
     }
 
     private var filteredRestaurants: [Restaurant] {
-        filter.apply(to: restaurants)
+        catalog.filtered(from: restaurants)
     }
 
     private var availableCuisines: [String] {
-        Array(Set(restaurants.map(\.cuisine))).sorted()
+        catalog.availableCuisines(from: restaurants)
+    }
+
+    private var filterBinding: Binding<RestaurantFilter> {
+        Binding(get: { catalog.filter }, set: { catalog.filter = $0 })
     }
 
     var body: some View {
@@ -39,10 +40,10 @@ struct RestaurantListView: View {
                         BentoStatsHeader(
                             totalCount: restaurants.count,
                             repeatCount: restaurants.count { $0.verdict == .repeatVisit },
-                            isRepeatFilterActive: filter.selectedVerdict == .repeatVisit,
-                            onTapTotal: { filter.selectedVerdict = nil },
+                            isRepeatFilterActive: catalog.filter.selectedVerdict == .repeatVisit,
+                            onTapTotal: { catalog.filter.selectedVerdict = nil },
                             onTapRepeat: {
-                                filter.selectedVerdict = (filter.selectedVerdict == .repeatVisit) ? nil : .repeatVisit
+                                catalog.filter.selectedVerdict = (catalog.filter.selectedVerdict == .repeatVisit) ? nil : .repeatVisit
                             }
                         )
 
@@ -88,7 +89,7 @@ struct RestaurantListView: View {
             }
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Paladar")
-            .searchable(text: $filter.searchText, prompt: "Nombre, barrio, cocina o plato")
+            .searchable(text: filterBinding.searchText, prompt: "Nombre, barrio, cocina o plato")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     filterAndSortMenu
@@ -121,7 +122,7 @@ struct RestaurantListView: View {
                 openSpotlightRestaurant(id: spotlightRestaurantID)
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: randomPick?.id)
-            .sensoryFeedback(.selection, trigger: filter.selectedVerdict)
+            .sensoryFeedback(.selection, trigger: catalog.filter.selectedVerdict)
             .sheet(isPresented: $showingAddSheet) {
                 RestaurantFormView()
             }
@@ -137,8 +138,8 @@ struct RestaurantListView: View {
         let columns = [GridItem(.adaptive(minimum: 105), spacing: 8)]
 
         return LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-            filterChip(title: "Todos (\(restaurants.count))", isSelected: filter.selectedVerdict == nil) {
-                filter.selectedVerdict = nil
+            filterChip(title: "Todos (\(restaurants.count))", isSelected: catalog.filter.selectedVerdict == nil) {
+                catalog.filter.selectedVerdict = nil
             }
 
             ForEach(Verdict.allCases) { verdict in
@@ -147,9 +148,9 @@ struct RestaurantListView: View {
                     title: "\(verdict.title) (\(count))",
                     systemImage: verdict.systemImage,
                     tint: verdict.tintColor,
-                    isSelected: filter.selectedVerdict == verdict
+                    isSelected: catalog.filter.selectedVerdict == verdict
                 ) {
-                    filter.selectedVerdict = (filter.selectedVerdict == verdict) ? nil : verdict
+                    catalog.filter.selectedVerdict = (catalog.filter.selectedVerdict == verdict) ? nil : verdict
                 }
             }
         }
@@ -183,7 +184,7 @@ struct RestaurantListView: View {
 
     private var filterAndSortMenu: some View {
         Menu {
-            Picker("Ordenar por", selection: $filter.sortOrder) {
+            Picker("Ordenar por", selection: filterBinding.sortOrder) {
                 ForEach(RestaurantSortOrder.allCases) { order in
                     Text(order.title).tag(order)
                 }
@@ -191,12 +192,12 @@ struct RestaurantListView: View {
 
             if !availableCuisines.isEmpty {
                 Menu("Tipo de cocina") {
-                    Button("Todas") { filter.selectedCuisine = nil }
+                    Button("Todas") { catalog.filter.selectedCuisine = nil }
                     ForEach(availableCuisines, id: \.self) { cuisine in
                         Button {
-                            filter.selectedCuisine = cuisine
+                            catalog.filter.selectedCuisine = cuisine
                         } label: {
-                            if filter.selectedCuisine == cuisine {
+                            if catalog.filter.selectedCuisine == cuisine {
                                 Label(cuisine, systemImage: "checkmark")
                             } else {
                                 Text(cuisine)
@@ -207,12 +208,12 @@ struct RestaurantListView: View {
             }
 
             Menu("Precio") {
-                Button("Todos") { filter.selectedPriceRange = nil }
+                Button("Todos") { catalog.filter.selectedPriceRange = nil }
                 ForEach(PriceRange.allCases) { price in
                     Button {
-                        filter.selectedPriceRange = price
+                        catalog.filter.selectedPriceRange = price
                     } label: {
-                        if filter.selectedPriceRange == price {
+                        if catalog.filter.selectedPriceRange == price {
                             Label("\(price.rawValue) — \(price.description)", systemImage: "checkmark")
                         } else {
                             Text("\(price.rawValue) — \(price.description)")
@@ -221,10 +222,10 @@ struct RestaurantListView: View {
                 }
             }
 
-            if filter.hasActiveFilters {
+            if catalog.filter.hasActiveFilters {
                 Divider()
                 Button("Limpiar filtros", role: .destructive) {
-                    filter.resetFilters()
+                    catalog.filter.resetFilters()
                 }
             }
 
@@ -237,7 +238,7 @@ struct RestaurantListView: View {
         } label: {
             Label(
                 "Filtros",
-                systemImage: filter.hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"
+                systemImage: catalog.filter.hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"
             )
         }
     }
@@ -263,8 +264,8 @@ struct RestaurantListView: View {
                 Text("Prueba a cambiar la búsqueda o los filtros activos.")
             } actions: {
                 Button("Limpiar filtros") {
-                    filter.searchText = ""
-                    filter.resetFilters()
+                    catalog.filter.searchText = ""
+                    catalog.filter.resetFilters()
                 }
                 .buttonStyle(.bordered)
             }
@@ -273,24 +274,20 @@ struct RestaurantListView: View {
     }
 
     private func toggleRepeatVerdict(for restaurant: Restaurant) {
-        restaurant.verdict = (restaurant.verdict == .repeatVisit) ? .liked : .repeatVisit
-        SpotlightIndexer.index(restaurant)
+        let store = RestaurantStore(modelContext: modelContext)
         do {
-            try modelContext.save()
+            try store.toggleRepeatVerdict(for: restaurant)
         } catch {
-            listLogger.error("Failed to save verdict toggle: \(error.localizedDescription, privacy: .public)")
-            saveErrorMessage = "No se pudo guardar el cambio de valoración."
+            saveErrorMessage = error.localizedDescription
         }
     }
 
     private func deleteRestaurant(_ restaurant: Restaurant) {
-        SpotlightIndexer.remove(id: restaurant.id)
-        modelContext.delete(restaurant)
+        let store = RestaurantStore(modelContext: modelContext)
         do {
-            try modelContext.save()
+            try store.deleteRestaurant(restaurant)
         } catch {
-            listLogger.error("Failed to delete restaurant: \(error.localizedDescription, privacy: .public)")
-            saveErrorMessage = "No se pudo eliminar el restaurante."
+            saveErrorMessage = error.localizedDescription
         }
     }
 

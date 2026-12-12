@@ -1,9 +1,6 @@
 import MapKit
-import OSLog
 import SwiftData
 import SwiftUI
-
-private let detailLogger = Logger(subsystem: "es.wacko87.paladar", category: "RestaurantDetail")
 
 /// Full detail view for a saved restaurant, including map preview, notes, and visit log.
 struct RestaurantDetailView: View {
@@ -99,14 +96,12 @@ struct RestaurantDetailView: View {
             titleVisibility: .visible
         ) {
             Button("Eliminar", role: .destructive) {
-                SpotlightIndexer.remove(id: restaurant.id)
-                modelContext.delete(restaurant)
+                let store = RestaurantStore(modelContext: modelContext)
                 do {
-                    try modelContext.save()
+                    try store.deleteRestaurant(restaurant)
                     dismiss()
                 } catch {
-                    detailLogger.error("Failed to delete restaurant: \(error.localizedDescription, privacy: .public)")
-                    saveErrorMessage = "No se pudo eliminar el restaurante."
+                    saveErrorMessage = error.localizedDescription
                 }
             }
             Button("Cancelar", role: .cancel) {}
@@ -165,7 +160,7 @@ struct RestaurantDetailView: View {
         return LazyVGrid(columns: columns, spacing: 10) {
             if let coordinate = restaurant.coordinate {
                 Button {
-                    LocationSearchService.openInAppleMaps(
+                    PlaceSearchEngine.openInAppleMaps(
                         name: restaurant.name,
                         latitude: coordinate.latitude,
                         longitude: coordinate.longitude
@@ -328,16 +323,11 @@ struct RestaurantDetailView: View {
     }
 
     private func deleteVisit(_ visit: VisitLog) {
-        modelContext.delete(visit)
-        let remaining = (restaurant.visits ?? []).filter { $0.id != visit.id }
-        if let latest = remaining.map(\.date).max() {
-            restaurant.lastVisitedAt = latest
-        }
+        let store = RestaurantStore(modelContext: modelContext)
         do {
-            try modelContext.save()
+            try store.deleteVisit(visit, from: restaurant)
         } catch {
-            detailLogger.error("Failed to delete visit: \(error.localizedDescription, privacy: .public)")
-            saveErrorMessage = "No se pudo eliminar la visita."
+            saveErrorMessage = error.localizedDescription
         }
     }
 }
@@ -386,25 +376,18 @@ private struct AddVisitSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Guardar") {
-                        let visit = VisitLog(
-                            date: date,
-                            verdict: verdict,
-                            dishesOrdered: dishesOrdered.trimmingCharacters(in: .whitespacesAndNewlines),
-                            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
-                            restaurant: restaurant
-                        )
-                        modelContext.insert(visit)
-                        restaurant.verdict = verdict
-                        if date > restaurant.lastVisitedAt {
-                            restaurant.lastVisitedAt = date
-                        }
-                        SpotlightIndexer.index(restaurant)
+                        let store = RestaurantStore(modelContext: modelContext)
                         do {
-                            try modelContext.save()
+                            try store.logVisit(
+                                for: restaurant,
+                                date: date,
+                                verdict: verdict,
+                                dishesOrdered: dishesOrdered,
+                                notes: notes
+                            )
                             dismiss()
                         } catch {
-                            detailLogger.error("Failed to save visit: \(error.localizedDescription, privacy: .public)")
-                            saveErrorMessage = "No se pudo guardar la visita."
+                            saveErrorMessage = error.localizedDescription
                         }
                     }
                     .fontWeight(.semibold)

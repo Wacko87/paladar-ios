@@ -4,24 +4,18 @@ import SwiftUI
 
 /// Interactive map displaying all saved restaurants with coordinates.
 struct RestaurantMapView: View {
-    @Environment(LocationSearchService.self) private var locationService
+    @Environment(UserLocationProvider.self) private var locationProvider
+    @Environment(RestaurantCatalog.self) private var catalog
 
     @Query(sort: \Restaurant.lastVisitedAt, order: .reverse)
     private var restaurants: [Restaurant]
 
-    @State private var selectedVerdict: Verdict?
     @State private var selectedRestaurantID: UUID?
     @State private var cameraPosition: MapCameraPosition = .automatic
     @State private var detailRestaurant: Restaurant?
 
     private var mappableRestaurants: [Restaurant] {
-        restaurants.filter { restaurant in
-            guard restaurant.coordinate != nil else { return false }
-            if let selectedVerdict {
-                return restaurant.verdict == selectedVerdict
-            }
-            return true
-        }
+        catalog.mappable(from: restaurants)
     }
 
     private var selectedRestaurant: Restaurant? {
@@ -53,7 +47,7 @@ struct RestaurantMapView: View {
                     MapScaleView()
                 }
                 .onAppear {
-                    locationService.requestLocationPermissionIfNeeded()
+                    locationProvider.requestPermissionIfNeeded()
                 }
 
                 VStack(spacing: 12) {
@@ -70,9 +64,9 @@ struct RestaurantMapView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            selectedVerdict = nil
+                            catalog.filter.selectedVerdict = nil
                         } label: {
-                            if selectedVerdict == nil {
+                            if catalog.filter.selectedVerdict == nil {
                                 Label("Todos", systemImage: "checkmark")
                             } else {
                                 Text("Todos")
@@ -80,13 +74,13 @@ struct RestaurantMapView: View {
                         }
                         ForEach(Verdict.allCases) { verdict in
                             Button {
-                                selectedVerdict = verdict
+                                catalog.filter.selectedVerdict = verdict
                             } label: {
-                                Label(verdict.title, systemImage: selectedVerdict == verdict ? "checkmark" : verdict.systemImage)
+                                Label(verdict.title, systemImage: catalog.filter.selectedVerdict == verdict ? "checkmark" : verdict.systemImage)
                             }
                         }
                     } label: {
-                        Label("Filtrar", systemImage: selectedVerdict == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                        Label("Filtrar", systemImage: catalog.filter.selectedVerdict == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                     }
                 }
             }
@@ -141,7 +135,7 @@ struct RestaurantMapView: View {
 
                 if let coordinate = restaurant.coordinate {
                     Button {
-                        LocationSearchService.openInAppleMaps(
+                        PlaceSearchEngine.openInAppleMaps(
                             name: restaurant.name,
                             latitude: coordinate.latitude,
                             longitude: coordinate.longitude

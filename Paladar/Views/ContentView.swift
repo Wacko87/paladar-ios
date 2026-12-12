@@ -10,6 +10,7 @@ private enum AppTab: Hashable {
 struct ContentView: View {
     @State private var selectedTab: AppTab = .list
     @State private var spotlightRestaurantID: UUID?
+    @State private var catalog = RestaurantCatalog()
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -26,6 +27,7 @@ struct ContentView: View {
                 .tag(AppTab.map)
         }
         .tint(.accentColor)
+        .environment(catalog)
         .onContinueUserActivity(CSSearchableItemActionType) { userActivity in
             guard let identifier = userActivity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
                   let uuid = UUID(uuidString: identifier) else {
@@ -39,6 +41,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environment(LocationSearchService())
+        .environment(UserLocationProvider())
         .modelContainer(for: [Restaurant.self, VisitLog.self], inMemory: true)
 }

@@ -1,10 +1,7 @@
 import MapKit
-import OSLog
 import PhotosUI
 import SwiftData
 import SwiftUI
-
-private let formLogger = Logger(subsystem: "es.wacko87.paladar", category: "RestaurantForm")
 
 /// Form sheet for creating a new restaurant or editing an existing one.
 struct RestaurantFormView: View {
@@ -214,67 +211,29 @@ struct RestaurantFormView: View {
     }
 
     private func save() {
-        let trimmedName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
-        guard !trimmedName.isEmpty else { return }
+        let draft = RestaurantDraft(
+            name: name,
+            address: address,
+            neighborhood: neighborhood,
+            latitude: latitude,
+            longitude: longitude,
+            cuisine: cuisine,
+            verdict: verdict,
+            priceRange: priceRange,
+            favoriteDishes: favoriteDishes,
+            notes: notes,
+            phoneNumber: phoneNumber,
+            websiteURL: websiteURL,
+            photoData: photoData,
+            lastVisitedAt: lastVisitedAt
+        )
 
-        let cleanAddress = String(address.trimmingCharacters(in: .whitespacesAndNewlines).prefix(250))
-        let cleanNeighborhood = String(neighborhood.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
-        let cleanDishes = String(favoriteDishes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1000))
-        let cleanNotes = String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(3000))
-        let cleanPhone = String(phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
-        let cleanWebsite = String(websiteURL.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
-
-        if let restaurant {
-            restaurant.name = trimmedName
-            restaurant.address = cleanAddress
-            restaurant.neighborhood = cleanNeighborhood
-            restaurant.latitude = latitude
-            restaurant.longitude = longitude
-            restaurant.phoneNumber = cleanPhone
-            restaurant.websiteURL = cleanWebsite
-            restaurant.cuisine = cuisine
-            restaurant.verdict = verdict
-            restaurant.priceRange = priceRange
-            restaurant.favoriteDishes = cleanDishes
-            restaurant.notes = cleanNotes
-            restaurant.lastVisitedAt = lastVisitedAt
-            restaurant.photoData = photoData
-            SpotlightIndexer.index(restaurant)
-        } else {
-            let newRestaurant = Restaurant(
-                name: trimmedName,
-                address: cleanAddress,
-                neighborhood: cleanNeighborhood,
-                latitude: latitude,
-                longitude: longitude,
-                cuisine: cuisine,
-                verdict: verdict,
-                priceRange: priceRange,
-                favoriteDishes: cleanDishes,
-                notes: cleanNotes,
-                phoneNumber: cleanPhone,
-                websiteURL: cleanWebsite,
-                photoData: photoData,
-                lastVisitedAt: lastVisitedAt
-            )
-            let initialVisit = VisitLog(
-                date: lastVisitedAt,
-                verdict: verdict,
-                dishesOrdered: newRestaurant.favoriteDishes,
-                notes: newRestaurant.notes,
-                restaurant: newRestaurant
-            )
-            modelContext.insert(newRestaurant)
-            modelContext.insert(initialVisit)
-            SpotlightIndexer.index(newRestaurant)
-        }
-
+        let store = RestaurantStore(modelContext: modelContext)
         do {
-            try modelContext.save()
+            try store.saveRestaurant(draft, updating: restaurant)
             dismiss()
         } catch {
-            formLogger.error("Failed to save restaurant: \(error.localizedDescription, privacy: .public)")
-            saveErrorMessage = "No se pudo guardar el restaurante."
+            saveErrorMessage = error.localizedDescription
         }
     }
 }

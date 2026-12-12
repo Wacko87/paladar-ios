@@ -15,10 +15,12 @@ struct PlaceSearchResult: Identifiable, Sendable {
     let websiteURL: String
 }
 
-/// Manages MapKit autocomplete suggestions and place resolution.
+/// Manages on-demand MapKit autocomplete suggestions and place resolution.
 @MainActor
 @Observable
-final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate, CLLocationManagerDelegate {
+final class PlaceSearchEngine: NSObject, MKLocalSearchCompleterDelegate {
+    static let defaultBiasSpanMeters: CLLocationDistance = 25_000
+
     var query: String = "" {
         didSet {
             scheduleSearch(for: query)
@@ -27,10 +29,10 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate, CLL
 
     private(set) var suggestions: [MKLocalSearchCompletion] = []
     private(set) var isSearching: Bool = false
+    private(set) var searchRegion: MKCoordinateRegion?
     var errorMessage: String?
 
     private let completer = MKLocalSearchCompleter()
-    private let locationManager = CLLocationManager()
     private var debounceTask: Task<Void, Never>?
     private var activeSearch: MKLocalSearch?
 
@@ -41,20 +43,18 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate, CLL
         completer.pointOfInterestFilter = MKPointOfInterestFilter(including: [
             .restaurant, .cafe, .bakery, .brewery, .winery, .foodMarket
         ])
-        locationManager.delegate = self
-        locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
-    /// Requests When-In-Use location authorization if undetermined and biases MapKit search nearby.
-    func requestLocationPermissionIfNeeded() {
-        switch locationManager.authorizationStatus {
-        case .notDetermined:
-            locationManager.requestWhenInUseAuthorization()
-        case .authorizedWhenInUse, .authorizedAlways:
-            locationManager.requestLocation()
-        default:
-            break
-        }
+    /// Biases autocomplete results around the given coordinate (25 km radius).
+    func updateSearchRegion(around coordinate: CLLocationCoordinate2D?) {
+        guard let coordinate else { return }
+        let region = MKCoordinateRegion(
+            center: coordinate,
+            latitudinalMeters: Self.defaultBiasSpanMeters,
+            longitudinalMeters: Self.defaultBiasSpanMeters
+        )
+        searchRegion = region
+        completer.region = region
     }
 
     private func scheduleSearch(for text: String) {
@@ -77,6 +77,7 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate, CLL
 
     func clearSearch() {
         debounceTask?.cancel()
+        activeSearch?.cancel()
         query = ""
         suggestions = []
         isSearching = false
@@ -172,33 +173,5 @@ final class LocationSearchService: NSObject, MKLocalSearchCompleterDelegate, CLL
             self.isSearching = false
             self.errorMessage = "No se pudieron cargar las sugerencias. Revisa tu conexión."
         }
-    }
-
-    // MARK: - CLLocationManagerDelegate
-
-    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            let status = self.locationManager.authorizationStatus
-            if status == .authorizedWhenInUse || status == .authorizedAlways {
-                self.locationManager.requestLocation()
-            }
-        }
-    }
-
-    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let coordinate = locations.last?.coordinate else { return }
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            self.completer.region = MKCoordinateRegion(
-                center: coordinate,
-                latitudinalMeters: 25_000,
-                longitudinalMeters: 25_000
-            )
-        }
-    }
-
-    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Non-fatal: MapKit search still works globally without user location bias.
     }
 }

@@ -7,7 +7,7 @@ private let appLogger = Logger(subsystem: "es.wacko87.paladar", category: "AppIn
 @main
 struct PaladarApp: App {
     private let modelContainer: ModelContainer
-    @State private var locationService = LocationSearchService()
+    @State private var locationProvider = UserLocationProvider()
 
     init() {
         let schema = Schema(versionedSchema: PaladarSchemaV1.self)
@@ -58,7 +58,7 @@ struct PaladarApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(locationService)
+                .environment(locationProvider)
         }
         .modelContainer(modelContainer)
     }

@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import SwiftData
 import Testing
@@ -194,5 +195,183 @@ struct PaladarTests {
 
         SpotlightIndexer.setEnabled(true)
         #expect(SpotlightIndexer.isEnabled == true)
+    }
+
+    @MainActor
+    private final class SpotlightSpy: RestaurantSpotlightSyncing {
+        private(set) var indexedIDs: [UUID] = []
+        private(set) var removedIDs: [UUID] = []
+
+        func index(_ restaurant: Restaurant) {
+            indexedIDs.append(restaurant.id)
+        }
+
+        func remove(id: UUID) {
+            removedIDs.append(id)
+        }
+    }
+
+    @MainActor
+    private func makeInMemoryContainer() throws -> ModelContainer {
+        let schema = Schema(versionedSchema: PaladarSchemaV1.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        return try ModelContainer(for: schema, configurations: [config])
+    }
+
+    @Test("RestaurantStore trims/truncates fields, creates initial visit, and indexes after save")
+    @MainActor
+    func storeCreatesAndIndexesRestaurant() throws {
+        let container = try makeInMemoryContainer()
+        let spy = SpotlightSpy()
+        let store = RestaurantStore(modelContext: container.mainContext, spotlight: spy)
+
+        let longName = "  " + String(repeating: "A", count: 140) + "  "
+        let draft = RestaurantDraft(
+            name: longName,
+            address: "  Calle Mayor 1  ",
+            favoriteDishes: "  Croquetas  ",
+            notes: "  Volver pronto  ",
+            phoneNumber: "  +34 600 123 456  "
+        )
+
+        let saved = try store.saveRestaurant(draft)
+        #expect(saved.name.count == 120)
+        #expect(saved.address == "Calle Mayor 1")
+        #expect(saved.favoriteDishes == "Croquetas")
+        #expect(saved.notes == "Volver pronto")
+        #expect(saved.phoneNumber == "+34 600 123 456")
+        #expect(saved.visitCount == 1)
+        #expect(spy.indexedIDs == [saved.id])
+    }
+
+    @Test("RestaurantStore rejects empty or whitespace-only name without indexing")
+    @MainActor
+    func storeRejectsEmptyName() throws {
+        let container = try makeInMemoryContainer()
+        let spy = SpotlightSpy()
+        let store = RestaurantStore(modelContext: container.mainContext, spotlight: spy)
+
+        do {
+            try store.saveRestaurant(RestaurantDraft(name: "   \n  "))
+            Issue.record("Expected RestaurantStoreError.emptyName")
+        } catch let error as RestaurantStoreError {
+            if case .emptyName = error {
+                // expected
+            } else {
+                Issue.record("Unexpected RestaurantStoreError: \(error)")
+            }
+        }
+        let fetched = try container.mainContext.fetch(FetchDescriptor<Restaurant>())
+        #expect(fetched.isEmpty)
+        #expect(spy.indexedIDs.isEmpty)
+    }
+
+    @Test("RestaurantStore toggles verdict, logs/deletes visits, and deletes restaurant with Spotlight sync")
+    @MainActor
+    func storeLifecycleAndSpotlightSync() throws {
+        let container = try makeInMemoryContainer()
+        let spy = SpotlightSpy()
+        let store = RestaurantStore(modelContext: container.mainContext, spotlight: spy)
+
+        let firstDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let secondDate = firstDate.addingTimeInterval(86_400)
+
+        let restaurant = try store.saveRestaurant(
+            RestaurantDraft(name: "Bodega Sol", verdict: .liked, lastVisitedAt: firstDate)
+        )
+        try store.toggleRepeatVerdict(for: restaurant)
+        #expect(restaurant.verdict == .repeatVisit)
+
+        let secondVisit = try store.logVisit(
+            for: restaurant,
+            date: secondDate,
+            verdict: .disliked,
+            dishesOrdered: "  Paella  ",
+            notes: "  Regular  "
+        )
+        #expect(restaurant.verdict == .disliked)
+        #expect(restaurant.lastVisitedAt == secondDate)
+        #expect(secondVisit.dishesOrdered == "Paella")
+        #expect(restaurant.visitCount == 2)
+
+        try store.deleteVisit(secondVisit, from: restaurant)
+        #expect(restaurant.lastVisitedAt == firstDate)
+        #expect(restaurant.visitCount == 1)
+        #expect(spy.indexedIDs.count == 4)
+
+        let deletedID = restaurant.id
+        try store.deleteRestaurant(restaurant)
+        let remaining = try container.mainContext.fetch(FetchDescriptor<Restaurant>())
+        #expect(remaining.isEmpty)
+        #expect(spy.removedIDs == [deletedID])
+    }
+
+    @Test("PlaceSearchEngine biases region around injected coordinate and clears search cleanly")
+    @MainActor
+    func placeSearchEngineRegionAndClear() {
+        let engine = PlaceSearchEngine()
+        #expect(engine.searchRegion == nil)
+
+        engine.updateSearchRegion(around: nil)
+        #expect(engine.searchRegion == nil)
+
+        let madrid = CLLocationCoordinate2D(latitude: 40.4168, longitude: -3.7038)
+        engine.updateSearchRegion(around: madrid)
+        let region = engine.searchRegion
+        #expect(region != nil)
+        #expect(abs((region?.center.latitude ?? 0) - 40.4168) < 0.0001)
+        #expect(abs((region?.center.longitude ?? 0) - (-3.7038)) < 0.0001)
+
+        engine.query = "Ramen"
+        #expect(engine.isSearching == true)
+
+        engine.clearSearch()
+        #expect(engine.query.isEmpty)
+        #expect(engine.suggestions.isEmpty)
+        #expect(engine.isSearching == false)
+        #expect(engine.errorMessage == nil)
+    }
+
+    @Test("RestaurantCatalog unifies filtered, mappable, and cuisine derivations across updates")
+    @MainActor
+    func catalogUnifiedFilteringAndCacheInvalidation() {
+        let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let withCoords = Restaurant(
+            name: "Taberna Sur",
+            latitude: 40.41,
+            longitude: -3.70,
+            cuisine: "Española",
+            verdict: .repeatVisit,
+            lastVisitedAt: baseDate.addingTimeInterval(200)
+        )
+        let withoutCoords = Restaurant(
+            name: "Sushi Bar",
+            cuisine: "Japonesa",
+            verdict: .repeatVisit,
+            lastVisitedAt: baseDate.addingTimeInterval(100)
+        )
+        let other = Restaurant(
+            name: "Pasta Mia",
+            latitude: 40.42,
+            longitude: -3.71,
+            cuisine: "Italiana",
+            verdict: .liked,
+            lastVisitedAt: baseDate
+        )
+
+        let catalog = RestaurantCatalog()
+        let items = [withCoords, withoutCoords, other]
+
+        #expect(catalog.availableCuisines(from: items) == ["Española", "Italiana", "Japonesa"])
+        #expect(catalog.filtered(from: items).count == 3)
+        #expect(catalog.mappable(from: items).map(\.name) == ["Taberna Sur", "Pasta Mia"])
+
+        catalog.filter.selectedVerdict = .repeatVisit
+        #expect(catalog.filtered(from: items).map(\.name).sorted() == ["Sushi Bar", "Taberna Sur"])
+        #expect(catalog.mappable(from: items).map(\.name) == ["Taberna Sur"])
+
+        // Mutating an item in place invalidates the memoized snapshot cleanly
+        other.verdict = .repeatVisit
+        #expect(catalog.mappable(from: items).map(\.name).sorted() == ["Pasta Mia", "Taberna Sur"])
     }
 }

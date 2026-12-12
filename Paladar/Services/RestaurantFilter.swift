@@ -74,4 +74,88 @@ struct RestaurantFilter: Sendable, Equatable {
             }
         }
     }
+
+    /// Returns filtered restaurants that have valid map coordinates.
+    func mappable(from restaurants: [Restaurant]) -> [Restaurant] {
+        apply(to: restaurants).filter { $0.coordinate != nil }
+    }
+
+    /// Returns sorted distinct cuisine names present in the given restaurants.
+    static func availableCuisines(from restaurants: [Restaurant]) -> [String] {
+        Array(Set(restaurants.map(\.cuisine))).sorted()
+    }
+}
+
+/// Shared observable catalog that unifies List & Map filtering and memoizes derived results.
+@MainActor
+@Observable
+final class RestaurantCatalog {
+    var filter = RestaurantFilter()
+
+    private struct RestaurantSignature: Equatable {
+        let id: UUID
+        let name: String
+        let address: String
+        let neighborhood: String
+        let cuisine: String
+        let verdict: Verdict
+        let priceRange: PriceRange
+        let favoriteDishes: String
+        let notes: String
+        let latitude: Double?
+        let longitude: Double?
+        let lastVisitedAt: Date
+
+        init(_ restaurant: Restaurant) {
+            self.id = restaurant.id
+            self.name = restaurant.name
+            self.address = restaurant.address
+            self.neighborhood = restaurant.neighborhood
+            self.cuisine = restaurant.cuisine
+            self.verdict = restaurant.verdict
+            self.priceRange = restaurant.priceRange
+            self.favoriteDishes = restaurant.favoriteDishes
+            self.notes = restaurant.notes
+            self.latitude = restaurant.latitude
+            self.longitude = restaurant.longitude
+            self.lastVisitedAt = restaurant.lastVisitedAt
+        }
+    }
+
+    @ObservationIgnored private var cachedSignatures: [RestaurantSignature] = []
+    @ObservationIgnored private var cachedFilter: RestaurantFilter?
+    @ObservationIgnored private var cachedFiltered: [Restaurant] = []
+    @ObservationIgnored private var cachedMappable: [Restaurant] = []
+    @ObservationIgnored private var cachedCuisines: [String] = []
+    @ObservationIgnored private var hasCache = false
+
+    func filtered(from restaurants: [Restaurant]) -> [Restaurant] {
+        refreshCacheIfNeeded(for: restaurants)
+        return cachedFiltered
+    }
+
+    func mappable(from restaurants: [Restaurant]) -> [Restaurant] {
+        refreshCacheIfNeeded(for: restaurants)
+        return cachedMappable
+    }
+
+    func availableCuisines(from restaurants: [Restaurant]) -> [String] {
+        refreshCacheIfNeeded(for: restaurants)
+        return cachedCuisines
+    }
+
+    private func refreshCacheIfNeeded(for restaurants: [Restaurant]) {
+        let signatures = restaurants.map(RestaurantSignature.init)
+        if hasCache, cachedFilter == filter, cachedSignatures == signatures {
+            return
+        }
+
+        let filteredList = filter.apply(to: restaurants)
+        cachedSignatures = signatures
+        cachedFilter = filter
+        cachedFiltered = filteredList
+        cachedMappable = filteredList.filter { $0.coordinate != nil }
+        cachedCuisines = RestaurantFilter.availableCuisines(from: restaurants)
+        hasCache = true
+    }
 }

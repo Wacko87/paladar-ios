@@ -4,37 +4,36 @@ import SwiftUI
 /// Modal sheet for searching restaurants via MapKit autocomplete.
 struct PlaceSearchSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(LocationSearchService.self) private var locationService
+    @Environment(UserLocationProvider.self) private var locationProvider
 
     let onSelect: (PlaceSearchResult) -> Void
 
+    @State private var searchEngine = PlaceSearchEngine()
     @State private var isResolving = false
 
     var body: some View {
-        @Bindable var service = locationService
-
         NavigationStack {
             List {
-                if let errorMessage = locationService.errorMessage {
+                if let errorMessage = searchEngine.errorMessage {
                     Label(errorMessage, systemImage: "wifi.exclamationmark")
                         .font(.subheadline)
                         .foregroundStyle(.red)
                 }
 
-                if locationService.suggestions.isEmpty {
-                    if locationService.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if searchEngine.suggestions.isEmpty {
+                    if searchEngine.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         ContentUnavailableView(
                             "Busca un restaurante",
                             systemImage: "magnifyingglass",
                             description: Text("Escribe el nombre o la calle para rellenar automáticamente su dirección y ubicación en el mapa.")
                         )
                         .listRowBackground(Color.clear)
-                    } else if !locationService.isSearching {
-                        ContentUnavailableView.search(text: locationService.query)
+                    } else if !searchEngine.isSearching {
+                        ContentUnavailableView.search(text: searchEngine.query)
                             .listRowBackground(Color.clear)
                     }
                 } else {
-                    ForEach(locationService.suggestions, id: \.self) { suggestion in
+                    ForEach(searchEngine.suggestions, id: \.self) { suggestion in
                         Button {
                             selectSuggestion(suggestion)
                         } label: {
@@ -58,7 +57,7 @@ struct PlaceSearchSheet: View {
             .navigationTitle("Buscar en Apple Maps")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
-                text: $service.query,
+                text: $searchEngine.query,
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "Nombre del restaurante o zona"
             )
@@ -72,13 +71,20 @@ struct PlaceSearchSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") {
-                        locationService.clearSearch()
+                        searchEngine.clearSearch()
                         dismiss()
                     }
                 }
             }
             .onAppear {
-                locationService.requestLocationPermissionIfNeeded()
+                locationProvider.requestPermissionIfNeeded()
+                searchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
+            }
+            .onChange(of: locationProvider.currentCoordinate?.latitude) {
+                searchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
+            }
+            .onChange(of: locationProvider.currentCoordinate?.longitude) {
+                searchEngine.updateSearchRegion(around: locationProvider.currentCoordinate)
             }
         }
     }
@@ -86,8 +92,8 @@ struct PlaceSearchSheet: View {
     private func selectSuggestion(_ suggestion: MKLocalSearchCompletion) {
         isResolving = true
         Task {
-            if let resolved = await locationService.resolvePlace(suggestion) {
-                locationService.clearSearch()
+            if let resolved = await searchEngine.resolvePlace(suggestion) {
+                searchEngine.clearSearch()
                 onSelect(resolved)
                 dismiss()
             }
